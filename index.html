@@ -503,24 +503,26 @@ const BANK_RULES = [
   },
   {
     id:'b9', name:'Tata Capital', accent:'var(--b9)',
-    // Using Product 1 "Premium Car Loan" — TCL's flagship/most broadly-applicable product of the 8 in
-    // their Ready Reckoner. -1 (new-to-credit) is explicitly accepted here, at a lower loan cap.
-    minCibil:700, minIncome:25000, tenureMin:12, tenureMax:84,
+    // Using Product 1 "Premium Car Loan" as the base product, but CIBIL tiering below is a
+    // custom internal policy override — NOT what TCL's Ready Reckoner actually states (their
+    // doc says a flat "700 & -1" floor with no sub-700 tiers at all).
+    minCibil:600, minIncome:25000, tenureMin:12, tenureMax:84,
     maxLoanCap:5000000, maxLoanCapNTC:1000000,
     topNote:'Final data will be available after file login.',
-    // TCL's Ready Reckoner gives LTV/CIBIL/tenure/loan-cap/documentation — it never states an ROI
-    // or Processing Fee anywhere. Both are flagged placeholders, not real TCL numbers.
-    newToCreditRate:12.50,
+    // TCL's Ready Reckoner never states an ROI or Processing Fee anywhere — both remain
+    // flagged placeholders. CIBIL≥700 tier is set to mirror HDB Bank's rate per instruction —
+    // if HDB's placeholder rate changes, update this to match.
+    newToCreditRate:13.00,
     roi:{
-      salaried:[ {cibilMin:0,rate:12.50} ],
-      self_employed:[ {cibilMin:0,rate:12.50} ]
+      salaried:[ {cibilMin:700,rate:13.00}, {cibilMin:650,rate:14.00}, {cibilMin:600,rate:15.50} ],
+      self_employed:[ {cibilMin:700,rate:13.00}, {cibilMin:650,rate:14.00}, {cibilMin:600,rate:15.50} ]
     },
     ltv:{
       salaried:[ {cibilMin:0,pct:90} ],
       self_employed:[ {cibilMin:0,pct:90} ]
     },
     pf:{ pct:0, min:0, max:0 }, pfUnavailable:true,
-    otherChargesNote:'Source (Tata Capital "Ready Reckoner — Passenger Vehicles"): modelling Product 1 "Premium Car Loan" only — TCL has 8 distinct products (Wheelocity, Pre-Approved, Sahaj, Sampark, Balloon, Demo Funding, plus commercial/taxi Sarathi products) with different LTV/tenure/caps, not modelled here. Max loan ₹50L, but capped at ₹10L for new-to-credit (-1 CIBIL) customers. Neither ROI nor Processing Fee is published anywhere in this document — both are flagged placeholders pending TCL\'s actual rate card. ABB (1-time, waived with salary-credit banking) and OHP/EMI-backed-loan conditions for larger loans aren\'t modelled.'
+    otherChargesNote:'Source (Tata Capital "Ready Reckoner — Passenger Vehicles"): modelling Product 1 "Premium Car Loan" — TCL has 8 distinct products (Wheelocity, Pre-Approved, Sahaj, Sampark, Balloon, Demo Funding, plus commercial/taxi Sarathi products) with different LTV/tenure/caps, not modelled here. Max loan ₹50L, capped at ₹10L for new-to-credit customers. CIBIL≥700: 13.00% (set to mirror HDB Bank\'s rate). CIBIL 650–699: 14.00%. CIBIL 600–649: 15.50%. Below 600: not eligible. This tiering is an internal policy override, not TCL\'s own published grid — TCL\'s actual document states only a flat "700 & -1" minimum with no rate figures at all. Processing Fee remains unpublished.'
   }
 ];
 

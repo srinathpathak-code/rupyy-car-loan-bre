@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rupyy Rate Board — Car Loan BRE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0f1c;
+    --panel:#0f1729;
+    --card:#131c30;
+    --card-border:#22304a;
+    --line:#1f2b42;
+    --text:#e7ecf5;
+    --muted:#8a97b3;
+    --muted-dim:#5c6883;
+    --gold:#f2c744;
+    --red:#ef5a6f;
+    --green:#37d399;
+    --amber:#f5a623;
+    --b1:#f26522; /* Bank of Baroda */
+    --b2:#c0392b; /* ICICI Bank */
+    --b3:#1a4f9c; /* HDFC Bank */
+    --b4:#97144d; /* Axis Bank */
+    --b5:#003057; /* Federal Bank */
+    --b6:#8a1538; /* Bank of India */
+    --b7:#6b3fa0; /* HDB Bank */
+    --b8:#00594c; /* UCO Bank */
+    --b9:#54b948; /* Tata Capital */
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;}
+  html,body{
+    background:radial-gradient(1200px 600px at 10% -10%, #10192e 0%, var(--bg) 55%);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+  }
+  ::selection{background:var(--gold);color:#0a0f1c;}
+  .mono{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;}
+  .disp{font-family:'Space Grotesk',sans-serif;}
+
+  /* ---------- Header ---------- */
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:22px 28px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#0d1526 0%, rgba(13,21,38,0) 100%);
+    flex-wrap:wrap;gap:14px;
+  }
+  .brand{display:flex;align-items:center;gap:14px;}
+  .brand-mark{
+    width:40px;height:40px;border-radius:10px;
+    background:conic-gradient(from 220deg, var(--b1), var(--b2), var(--b3), var(--b4), var(--b1));
+    display:flex;align-items:center;justify-content:center;font-weight:700;
+    box-shadow:0 0 24px rgba(242,199,68,0.15);
+  }
+  .brand-mark span{
+    background:var(--bg);width:32px;height:32px;border-radius:8px;
+    display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--gold);
+    font-family:'Space Grotesk',sans-serif;
+  }
+  .brand h1{font-family:'Space Grotesk',sans-serif;font-size:19px;margin:0;letter-spacing:0.02em;}
+  .brand p{margin:2px 0 0;color:var(--muted);font-size:12.5px;}
+  .live{
+    display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);
+    text-transform:uppercase;letter-spacing:0.12em;
+  }
+  .live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);
+    box-shadow:0 0 0 0 rgba(55,211,153,0.6);animation:pulse 1.8s infinite;}
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(55,211,153,0.55);}
+    70%{box-shadow:0 0 0 9px rgba(55,211,153,0);}
+    100%{box-shadow:0 0 0 0 rgba(55,211,153,0);}
+  }
+
+  /* ---------- Layout ---------- */
+  .layout{
+    display:grid;grid-template-columns:300px 1fr;gap:22px;
+    padding:24px 28px 60px;align-items:start;
+  }
+  @media (max-width:920px){ .layout{grid-template-columns:1fr;} }
+
+  /* ---------- Input panel ---------- */
+  .panel{
+    position:sticky;top:20px;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px;
+  }
+  .panel h2{font-family:'Space Grotesk',sans-serif;font-size:13px;margin:0 0 16px;
+    text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);}
+  .field{margin-bottom:16px;}
+  .field label{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:6px;}
+  .field label b{color:var(--text);font-weight:600;}
+  .field .val{color:var(--gold);}
+  input[type=number], input[type=text]{
+    width:100%;background:#0b1220;border:1px solid var(--card-border);color:var(--text);
+    border-radius:8px;padding:9px 10px;font-family:'JetBrains Mono',monospace;font-size:13.5px;
+  }
+  input[type=number]:focus, input[type=text]:focus{outline:none;border-color:var(--gold);}
+  input[type=range]{width:100%;accent-color:var(--gold);}
+  .seg{display:flex;background:#0b1220;border:1px solid var(--card-border);border-radius:8px;overflow:hidden;}
+  .seg button{
+    flex:1;padding:9px 6px;background:transparent;border:none;color:var(--muted);
+    font-family:'Inter',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer;transition:.15s;
+  }
+  .seg button.active{background:var(--gold);color:#0a0f1c;}
+  .hint{font-size:11px;color:var(--muted-dim);margin-top:14px;line-height:1.5;border-top:1px dashed var(--line);padding-top:12px;}
+
+  /* ---------- Top strip: badges ---------- */
+  .strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:20px;}
+  .badge{
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px;
+    display:flex;flex-direction:column;gap:4px;
+  }
+  .badge .lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:0.09em;color:var(--muted-dim);}
+  .badge .v{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:600;}
+  .badge .who{font-size:11.5px;color:var(--muted);}
+
+  /* ---------- Bank cards ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;}
+  .card{
+    position:relative;background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);
+    padding:18px 18px 16px;overflow:hidden;transition:transform .15s, box-shadow .15s;
+  }
+  .card::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent);
+  }
+  .card.best{box-shadow:0 0 0 1.5px var(--gold), 0 12px 34px rgba(242,199,68,0.10);}
+  .ribbon{
+    position:absolute;top:14px;right:-32px;transform:rotate(40deg);
+    background:var(--gold);color:#0a0f1c;font-size:10px;font-weight:700;letter-spacing:0.08em;
+    padding:3px 38px;text-transform:uppercase;
+  }
+  .card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .bank-name{display:flex;align-items:center;gap:9px;}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;}
+  .bank-name input{
+    background:transparent;border:none;color:var(--text);font-family:'Space Grotesk',sans-serif;
+    font-size:15.5px;font-weight:600;padding:2px 0;width:150px;border-bottom:1px dashed transparent;
+  }
+  .bank-name input:hover, .bank-name input:focus{border-bottom:1px dashed var(--muted-dim);outline:none;}
+  .gear{background:none;border:1px solid var(--card-border);color:var(--muted);border-radius:7px;
+    width:26px;height:26px;cursor:pointer;font-size:13px;flex:none;}
+  .gear:hover{color:var(--text);border-color:var(--muted);}
+
+  .status{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;
+    padding:3px 8px;border-radius:20px;margin-bottom:12px;}
+  .status.ok{background:rgba(55,211,153,0.12);color:var(--green);}
+  .status.warn{background:rgba(245,166,35,0.14);color:var(--amber);}
+  .status.bad{background:rgba(239,90,111,0.14);color:var(--red);}
+
+  .loan-block{margin-bottom:12px;}
+  .loan-block .lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted-dim);font-weight:700;}
+  .loan-block .v{font-family:'JetBrains Mono',monospace;font-size:25px;font-weight:800;line-height:1.2;color:var(--accent);}
+
+  .emi-block{margin-bottom:14px;}
+  .emi-block .lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted-dim);}
+  .emi-block .v{font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:700;line-height:1.25;}
+  .emi-block .v small{font-size:13px;color:var(--muted);font-weight:500;}
+
+  .dp-block{margin-bottom:14px;padding-top:10px;border-top:1px dashed var(--line);}
+  .dp-block .lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted-dim);}
+  .dp-block .v{font-family:'JetBrains Mono',monospace;font-size:19px;font-weight:700;color:var(--text);}
+
+  .rows{display:grid;grid-template-columns:1fr 1fr;gap:9px 14px;margin-bottom:12px;}
+  .rows .r{display:flex;flex-direction:column;gap:2px;}
+  .rows .r .l{font-size:10.5px;color:var(--muted-dim);}
+  .rows .r .v{font-family:'JetBrains Mono',monospace;font-size:13.5px;font-weight:600;}
+
+  .foir{display:flex;align-items:center;justify-content:space-between;background:#0b1220;
+    border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:11.5px;color:var(--muted);}
+  .foir b{font-family:'JetBrains Mono',monospace;}
+  .foir b.ok{color:var(--green);} .foir b.warn{color:var(--amber);} .foir b.bad{color:var(--red);}
+
+  .tenure-warn{margin-top:10px;padding:8px 11px;background:rgba(239,90,111,0.12);border:1px solid rgba(239,90,111,0.4);
+    border-radius:9px;color:var(--red);font-weight:700;font-size:12px;line-height:1.4;}
+
+  .edit-panel{display:none;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);}
+  .edit-panel.open{display:block;}
+  .edit-panel .grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .edit-panel label{display:block;font-size:10px;color:var(--muted-dim);margin-bottom:3px;text-transform:uppercase;letter-spacing:0.05em;}
+  .edit-panel input{width:100%;background:#0b1220;border:1px solid var(--card-border);color:var(--text);
+    border-radius:6px;padding:6px 7px;font-family:'JetBrains Mono',monospace;font-size:12px;margin-bottom:8px;}
+  .edit-note{font-size:10.5px;color:var(--muted-dim);margin-top:2px;line-height:1.5;}
+
+  /* ---------- Compare bars ---------- */
+  .compare{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-top:20px;}
+  .compare h2{font-family:'Space Grotesk',sans-serif;font-size:13px;margin:0 0 16px;
+    text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);}
+  .bar-row{display:grid;grid-template-columns:110px 1fr 90px;align-items:center;gap:12px;margin-bottom:11px;}
+  .bar-row .name{font-size:12.5px;color:var(--muted);}
+  .bar-track{background:#0b1220;border-radius:6px;height:10px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:6px;transition:width .35s ease;}
+  .bar-row .amt{font-family:'JetBrains Mono',monospace;font-size:12.5px;text-align:right;}
+
+  footer{padding:18px 28px 40px;color:var(--muted-dim);font-size:11.5px;line-height:1.7;border-top:1px solid var(--line);margin-top:10px;}
+  footer b{color:var(--muted);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark"><span>₹</span></div>
+    <div>
+      <h1>RUPYY RATE BOARD</h1>
+      <p>Car Loan BRE — 9 lenders compared live: Baroda, ICICI, HDFC, Axis, Federal, Bank of India, HDB, UCO, Tata Capital</p>
+    </div>
+  </div>
+  <div class="live"><span class="live-dot"></span> Live calculation</div>
+</header>
+
+<div class="layout">
+
+  <!-- INPUT PANEL -->
+  <div class="panel">
+    <h2>Customer &amp; Loan Inputs</h2>
+
+    <div class="field">
+      <label>Car On-Road Price <span class="val" id="lblPrice"></span></label>
+      <input type="number" id="carPrice" value="800000" step="10000" min="100000">
+    </div>
+
+    <div class="field">
+      <label>CIBIL / Credit Score</label>
+      <input type="number" id="cibil" min="300" max="900" value="750" step="1">
+    </div>
+
+    <div class="field">
+      <label>Employment Type</label>
+      <div class="seg" id="empSeg">
+        <button data-val="salaried" class="active">Salaried</button>
+        <button data-val="self_employed">Self-Employed</button>
+      </div>
+    </div>
+
+    <div class="field" style="display:flex;align-items:center;gap:8px;margin-top:-6px;">
+      <input type="checkbox" id="noCibil" style="accent-color:var(--gold);width:15px;height:15px;">
+      <label for="noCibil" style="margin:0;font-size:12px;">New-to-credit (no CIBIL score)</label>
+    </div>
+
+    <div class="field">
+      <label>Net Monthly Income <span class="val" id="lblIncome"></span></label>
+      <input type="number" id="income" value="45000" step="1000" min="5000">
+    </div>
+
+    <div class="field">
+      <label>Existing Monthly EMI <span class="val" id="lblExistingEmi"></span></label>
+      <input type="number" id="existingEmi" value="0" step="500" min="0">
+    </div>
+
+    <div class="field">
+      <label>Requested Tenure (months)</label>
+      <input type="number" id="tenure" min="1" max="180" value="60" step="1">
+    </div>
+
+    <div class="field">
+      <label>Rate Type</label>
+      <div class="seg" id="rateTypeSeg">
+        <button data-val="fixed" class="active">Fixed</button>
+        <button data-val="floating">Floating</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div>
+    <div class="strip" id="badgeStrip"></div>
+    <div class="grid" id="bankGrid"></div>
+
+    <div class="compare">
+      <h2>EMI Comparison</h2>
+      <div id="compareBars"></div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <b>How this BRE works:</b> Loanable Amount is the <b>lower of two limits</b>: (a) On-Road Price × LTV%, and (b) an income-based affordability cap derived from Existing Monthly EMI — the bank works out the maximum new EMI that keeps (Existing EMI + New EMI) ÷ Income within its Max FOIR%, then reverse-calculates the loan amount that EMI can support at that bank's ROI and tenure. Raising Existing Monthly EMI therefore <b>reduces the Loanable Amount</b> (shown with an amber note when this cap kicks in) rather than just flagging FOIR after the fact. EMI itself is reducing-balance: EMI = P·r·(1+r)ⁿ / ((1+r)ⁿ−1). Processing Fee (PF) = Loanable Amount × PF%, clamped between each bank's min/max PF (or a flat slab fee for Baroda-style banks). A bank shows Not Eligible only when Existing EMI alone already exceeds its Max FOIR% budget, leaving zero room for any new loan.<br><br>
+  <b>Bank of Baroda</b> uses its real published card (W.E.F 12.06.2026), Regular Auto Loan segment: 90% max funding, CIBIL-slab ROI by Fixed/Floating &amp; With/Without GCLI, flat processing fee by loan slab (+18% GST), min tenure 37 mo. Not modeled: Govt/Defence/Company customer categories, the 96-month EV tenure extension (needs a vehicle-type input), and the 0.15–0.50% ROI concessions (EV / existing home loan / 50% collateral) — say the word if you want any of these added. Monthly Income is used as a stand-in for GMI on the "-1" no-score rows.<br><br>
+  <b>Underwriting policy update:</b> Salaried eligibility now uses Max FOIR 70% (a bank shows its own published figure instead where one exists — HDB's Salaried Program states 60%). Self-Employed eligibility no longer uses FOIR at all — it's capped at a multiple of annual Gross Monthly Income: 4× if DSCR &gt; 1, 2.5× if DSCR ≤ 1, where DSCR = Income ÷ Existing Monthly EMI. Each card shows which method applied and the resulting cap.<br><br>
+  <b>Minimum CIBIL floors:</b> Bank of Baroda rejects below 726 (their Regular Auto Loan grid has no real-score tier below that — only their no-history/NTC path is priced lower). ICICI, HDFC and Bank of India reject below 675. New-to-credit customers (checkbox) bypass these floors where a bank publishes a separate no-history rate.
+</footer>
+
+<script>
+/* =====================================================================
+   BANK_RULES — EDIT THESE TO MATCH YOUR ACTUAL 4 BANK RATE CARDS
+   Each bank has:
+     - roi / ltv: tiers by employment type, matched by CIBIL >= cibilMin
+       (put tiers in descending cibilMin order — first match wins)
+     - pf: { pct, min, max }  -> processing fee % of loan, clamped
+     - minCibil / minIncome: eligibility cut-offs
+     - tenureMin / tenureMax: months, requested tenure gets clamped to this
+   ===================================================================== */
+const GST_PCT = 18;
+
+const BANK_RULES = [
+  {
+    id:'b1', name:'Bank of Baroda', accent:'var(--b1)', type:'baroda',
+    maxFundingPct:90, tenureMin:37, tenureMax:84,
+    // Baroda's Regular Auto Loan grid only publishes real-score tiers at 726+ (771/751/726).
+    // Below 726 there is NO published rate for an actual bad-history score — only the
+    // separate (-1)/NTC no-history path (reached via the "New-to-credit" checkbox) is priced.
+    minCibilRegular:726,
+    rates:{
+      fixed:{
+        withGcli:[ {cibilMin:771,rate:8.50}, {cibilMin:751,rate:8.60}, {cibilMin:726,rate:8.80}, {seg:'gmiAbove40',rate:8.60}, {seg:'gmiBelow40',rate:9.05} ],
+        withoutGcli:[ {cibilMin:771,rate:8.50}, {cibilMin:751,rate:8.65}, {cibilMin:726,rate:8.85}, {seg:'gmiAbove40',rate:8.65}, {seg:'gmiBelow40',rate:9.10} ]
+      },
+      floating:{
+        withGcli:[ {cibilMin:771,rate:7.60}, {cibilMin:751,rate:7.65}, {cibilMin:726,rate:8.00}, {seg:'gmiAbove40',rate:8.20}, {seg:'gmiBelow40',rate:8.75} ],
+        withoutGcli:[ {cibilMin:771,rate:7.65}, {cibilMin:751,rate:7.70}, {cibilMin:726,rate:8.05}, {seg:'gmiAbove40',rate:8.25}, {seg:'gmiBelow40',rate:8.80} ]
+      }
+    },
+    pf:{ slabs:[ {maxLoan:1000000,fee:1500}, {maxLoan:Infinity,fee:2000} ], gstPct:GST_PCT },
+    preclosureNote:{
+      fixed:'Preclosure 2%+GST if closed within 2 yrs of disbursement; part-payment ≥ ₹40,000 within 2 yrs also attracts 2%+GST.',
+      floating:'NIL part-payment charges, NIL preclosure charges for individuals.'
+    },
+    concessionNote:'Concessions available (not auto-applied): −0.15% EV, −0.25% existing home loan, −0.50% with 50% collateral — subject to floor of 7.60% Floating / 8.50% Fixed.'
+  },
+  {
+    id:'b2', name:'ICICI Bank', accent:'var(--b2)', type:'grid',
+    minCibil:675, minIncome:0, tenureMin:19, tenureMax:84,
+    // Per ICICI's card, "-1" (no history) is grouped INTO the 730~749 row, priced the same —
+    // not rejected and not the worst tier. Use a CIBIL substitute inside that band for lookup.
+    newToCreditCibilSubstitute:735,
+    ltv:{ salaried:[{cibilMin:0,pct:100}], self_employed:[{cibilMin:0,pct:100}] },
+    tenureBands:[ {key:'t1',min:19,max:60}, {key:'t2',min:61,max:84} ],
+    // loan bands in Rupees; rates sourced from ICICI New Car Outbound-Channel grid
+    rateGrid:[
+      // 19-60 months
+      {tenureBandKey:'t1', loanMin:0, loanMax:1500000, cibilMin:750, salariedRate:8.90, selfEmployedRate:9.05},
+      {tenureBandKey:'t1', loanMin:0, loanMax:1500000, cibilMin:730, salariedRate:9.15, selfEmployedRate:9.30},
+      {tenureBandKey:'t1', loanMin:0, loanMax:1500000, cibilMin:0,   salariedRate:9.40, selfEmployedRate:9.55},
+      {tenureBandKey:'t1', loanMin:1500000, loanMax:3000000, cibilMin:750, salariedRate:8.80, selfEmployedRate:8.95},
+      {tenureBandKey:'t1', loanMin:1500000, loanMax:3000000, cibilMin:730, salariedRate:9.05, selfEmployedRate:9.20},
+      {tenureBandKey:'t1', loanMin:1500000, loanMax:3000000, cibilMin:0,   salariedRate:9.30, selfEmployedRate:9.45},
+      {tenureBandKey:'t1', loanMin:3000000, loanMax:Infinity, cibilMin:750, salariedRate:8.70, selfEmployedRate:8.85},
+      {tenureBandKey:'t1', loanMin:3000000, loanMax:Infinity, cibilMin:730, salariedRate:8.90, selfEmployedRate:9.05},
+      {tenureBandKey:'t1', loanMin:3000000, loanMax:Infinity, cibilMin:0,   salariedRate:9.20, selfEmployedRate:9.35},
+      // 61-84 months
+      {tenureBandKey:'t2', loanMin:0, loanMax:1500000, cibilMin:750, salariedRate:9.10, selfEmployedRate:9.25},
+      {tenureBandKey:'t2', loanMin:0, loanMax:1500000, cibilMin:730, salariedRate:9.35, selfEmployedRate:9.50},
+      {tenureBandKey:'t2', loanMin:0, loanMax:1500000, cibilMin:0,   salariedRate:9.60, selfEmployedRate:9.75},
+      {tenureBandKey:'t2', loanMin:1500000, loanMax:3000000, cibilMin:750, salariedRate:9.00, selfEmployedRate:9.15},
+      {tenureBandKey:'t2', loanMin:1500000, loanMax:3000000, cibilMin:730, salariedRate:9.25, selfEmployedRate:9.40},
+      {tenureBandKey:'t2', loanMin:1500000, loanMax:3000000, cibilMin:0,   salariedRate:9.50, selfEmployedRate:9.65},
+      {tenureBandKey:'t2', loanMin:3000000, loanMax:Infinity, cibilMin:750, salariedRate:8.90, selfEmployedRate:9.05},
+      {tenureBandKey:'t2', loanMin:3000000, loanMax:Infinity, cibilMin:730, salariedRate:9.10, selfEmployedRate:9.25},
+      {tenureBandKey:'t2', loanMin:3000000, loanMax:Infinity, cibilMin:0,   salariedRate:9.40, selfEmployedRate:9.55},
+    ],
+    pf:{ slabs:[ {maxLoan:1500000,fee:4499}, {maxLoan:3000000,fee:5499}, {maxLoan:Infinity,fee:6499} ], gstPct:GST_PCT },
+    otherChargesNote:'Plus Documentation charges ₹500, RC charges ₹600, and stamp duty as applicable (all excl. GST) — not included in the Processing Fee above. Max rate/PF ceiling per bank card: 2% of loan or ₹20,000, whichever is higher.'
+  },
+  {
+    id:'b3', name:'HDFC Bank', accent:'var(--b3)', type:'grid',
+    minCibil:675, minIncome:0, tenureMin:12, tenureMax:84,
+    // HDFC's Rack Grid literally labels this tier "No Hit, < 730" — new-to-credit customers
+    // are already priced into the bottom tier, same as a real sub-730 score.
+    newToCreditCibilSubstitute:300,
+    // LTV was not published in the source documents — placeholder retained, confirm with HDFC RM
+    ltv:{
+      salaried:[ {cibilMin:800,pct:90}, {cibilMin:750,pct:87}, {cibilMin:700,pct:80}, {cibilMin:0,pct:70} ],
+      self_employed:[ {cibilMin:800,pct:85}, {cibilMin:750,pct:80}, {cibilMin:700,pct:74}, {cibilMin:0,pct:65} ]
+    },
+    tenureBands:[ {key:'t1',min:12,max:38}, {key:'t2',min:39,max:84} ],
+    // sourced from HDFC "Rack Grid" (standard/branch channel), 10-Jul-2026 pricing
+    rateGrid:[
+      // 12-38 months — Salaried & Self-Employed priced the same in this band
+      {tenureBandKey:'t1', loanMin:0, loanMax:1000000, cibilMin:730, salariedRate:9.75, selfEmployedRate:9.75},
+      {tenureBandKey:'t1', loanMin:0, loanMax:1000000, cibilMin:0,   salariedRate:9.80, selfEmployedRate:9.80},
+      {tenureBandKey:'t1', loanMin:1000000, loanMax:2000000, cibilMin:730, salariedRate:9.75, selfEmployedRate:9.75},
+      {tenureBandKey:'t1', loanMin:1000000, loanMax:2000000, cibilMin:0,   salariedRate:9.80, selfEmployedRate:9.80},
+      {tenureBandKey:'t1', loanMin:2000000, loanMax:4000000, cibilMin:730, salariedRate:9.75, selfEmployedRate:9.75},
+      {tenureBandKey:'t1', loanMin:2000000, loanMax:4000000, cibilMin:0,   salariedRate:9.80, selfEmployedRate:9.80},
+      {tenureBandKey:'t1', loanMin:4000000, loanMax:Infinity, cibilMin:730, salariedRate:9.75, selfEmployedRate:9.75},
+      {tenureBandKey:'t1', loanMin:4000000, loanMax:Infinity, cibilMin:0,   salariedRate:9.80, selfEmployedRate:9.80},
+      // 39-84 months
+      {tenureBandKey:'t2', loanMin:0, loanMax:1000000, cibilMin:730, salariedRate:9.55, selfEmployedRate:9.80},
+      {tenureBandKey:'t2', loanMin:0, loanMax:1000000, cibilMin:0,   salariedRate:9.75, selfEmployedRate:9.95},
+      {tenureBandKey:'t2', loanMin:1000000, loanMax:2000000, cibilMin:730, salariedRate:9.50, selfEmployedRate:9.70},
+      {tenureBandKey:'t2', loanMin:1000000, loanMax:2000000, cibilMin:0,   salariedRate:9.75, selfEmployedRate:9.85},
+      {tenureBandKey:'t2', loanMin:2000000, loanMax:4000000, cibilMin:730, salariedRate:9.50, selfEmployedRate:9.50},
+      {tenureBandKey:'t2', loanMin:2000000, loanMax:4000000, cibilMin:0,   salariedRate:9.70, selfEmployedRate:9.70},
+      {tenureBandKey:'t2', loanMin:4000000, loanMax:Infinity, cibilMin:730, salariedRate:9.40, selfEmployedRate:9.40},
+      {tenureBandKey:'t2', loanMin:4000000, loanMax:Infinity, cibilMin:0,   salariedRate:9.70, selfEmployedRate:9.70},
+    ],
+    // Rack Grid channel PF wasn't stated; using the Digital/ZipDrive-channel PF quoted in the same pricing note
+    pf:{ slabs:[ {maxLoan:1000000,fee:3499}, {maxLoan:Infinity,fee:4499} ], gstPct:GST_PCT },
+    otherChargesNote:'Self-Employed rate for loans ≥ ₹20L (39–84mo) was not published separately — Salaried rate reused as an estimate. Confirm before quoting.'
+  },
+  {
+    id:'b4', name:'Axis Bank', accent:'var(--b4)', type:'grid',
+    minCibil:675, minIncome:0, tenureMin:12, tenureMax:84,
+    // Their own card explicitly says 0 & -1 CIBIL are priced under the 700-729 bucket — not rejected.
+    newToCreditCibilSubstitute:715,
+    // Axis's real grid varies by car CATEGORY (A/B/C/C+/D), which isn't a captured input here —
+    // using CAT C (mid-tier) as the representative default throughout. LTV% was never published
+    // anywhere in their rate sheet — placeholder retained, flagged.
+    ltv:{
+      salaried:[ {cibilMin:800,pct:88}, {cibilMin:750,pct:85}, {cibilMin:700,pct:80}, {cibilMin:0,pct:70} ],
+      self_employed:[ {cibilMin:800,pct:82}, {cibilMin:750,pct:78}, {cibilMin:700,pct:72}, {cibilMin:0,pct:62} ]
+    },
+    tenureBands:[ {key:'lt24',min:12,max:23}, {key:'t24_38',min:24,max:38}, {key:'t39_61',min:39,max:61}, {key:'t62_84',min:62,max:84} ],
+    // CAT C rates: base grid is the published 39-61mo table; <24mo uses their flat "Max Rate";
+    // 24-38mo is base +0.50%; 62-84mo is base +0.15% (both per their stated tenure-loading rules).
+    rateGrid:[
+      {tenureBandKey:'lt24', loanMin:0, loanMax:Infinity, cibilMin:0,   salariedRate:10.55, selfEmployedRate:10.55},
+      {tenureBandKey:'t24_38', loanMin:0, loanMax:Infinity, cibilMin:750, salariedRate:10.00, selfEmployedRate:10.00},
+      {tenureBandKey:'t24_38', loanMin:0, loanMax:Infinity, cibilMin:730, salariedRate:10.20, selfEmployedRate:10.20},
+      {tenureBandKey:'t24_38', loanMin:0, loanMax:Infinity, cibilMin:700, salariedRate:10.45, selfEmployedRate:10.45},
+      {tenureBandKey:'t24_38', loanMin:0, loanMax:Infinity, cibilMin:0,   salariedRate:10.95, selfEmployedRate:10.95},
+      {tenureBandKey:'t39_61', loanMin:0, loanMax:Infinity, cibilMin:750, salariedRate:9.50, selfEmployedRate:9.50},
+      {tenureBandKey:'t39_61', loanMin:0, loanMax:Infinity, cibilMin:730, salariedRate:9.70, selfEmployedRate:9.70},
+      {tenureBandKey:'t39_61', loanMin:0, loanMax:Infinity, cibilMin:700, salariedRate:9.95, selfEmployedRate:9.95},
+      {tenureBandKey:'t39_61', loanMin:0, loanMax:Infinity, cibilMin:0,   salariedRate:10.45, selfEmployedRate:10.45},
+      {tenureBandKey:'t62_84', loanMin:0, loanMax:Infinity, cibilMin:750, salariedRate:9.65, selfEmployedRate:9.65},
+      {tenureBandKey:'t62_84', loanMin:0, loanMax:Infinity, cibilMin:730, salariedRate:9.85, selfEmployedRate:9.85},
+      {tenureBandKey:'t62_84', loanMin:0, loanMax:Infinity, cibilMin:700, salariedRate:10.10, selfEmployedRate:10.10},
+      {tenureBandKey:'t62_84', loanMin:0, loanMax:Infinity, cibilMin:0,   salariedRate:10.60, selfEmployedRate:10.60},
+    ],
+    // Real PF by car category, excl. GST — CAT C shown (₹6,000+GST). "No PF waivers" per their sheet.
+    pf:{ slabs:[ {maxLoan:Infinity,fee:6000} ], gstPct:GST_PCT },
+    otherChargesNote:'Source: Axis Bank New Car Rate Plan (eff. 1–31 Jul 2026), CAT C used as the default car category (A/B/C+/D would price differently — not modelled, no category input). LTV% was never published — placeholder shown, unconfirmed. 0 & -1 CIBIL priced under the 700–729 band per their own instruction. Rates carry an MCLR floor and city-tier/channel loadings not modelled here.'
+  },
+  {
+    id:'b5', name:'Federal Bank', accent:'var(--b5)',
+    // Only a single "starts from 8%" rate was published — no CIBIL-tier grid given
+    minCibil:720, minIncome:0, tenureMin:12, tenureMax:84,
+    // Federal's document doesn't mention -1/0/NTC separately — using their one published rate
+    // rather than rejecting new-to-credit customers outright. Confirm with Federal Bank.
+    newToCreditRate:8.00,
+    roi:{
+      salaried:[ {cibilMin:0,rate:8.00} ],
+      self_employed:[ {cibilMin:0,rate:8.00} ]
+    },
+    ltv:{
+      salaried:[ {cibilMin:750,pct:100}, {cibilMin:0,pct:85} ],
+      self_employed:[ {cibilMin:770,pct:95}, {cibilMin:0,pct:85} ]
+    },
+    // Document states "50% waiver in PF" but never gives the base fee — cannot compute a real number
+    pf:{ pct:0, min:0, max:0 }, pfUnavailable:true,
+    otherChargesNote:'Source (Federal Bank, Mar-2026): ROI is a single "starts from 8%" headline, not a full CIBIL-tier grid. Min CIBIL 720 shown applies up to ₹25L; loans ₹25–50L require 730. Processing Fee shows a "50% waiver" but the base fee was never stated, so PF here is ₹0 — confirm the actual fee before quoting. Max tenure can extend to 96 months for salaried customers with CIBIL ≥750 or for EVs — not modelled (no vehicle-type input).'
+  },
+  {
+    id:'b6', name:'Bank of India', accent:'var(--b6)',
+    minCibil:675, minIncome:0, tenureMin:12, tenureMax:84,
+    // Salaried: personal CIBIL score grid. Self-Employed: Bureau Rank (CMR/Equifax) grid,
+    // approximated against CIBIL score since there's no separate bureau-rank input.
+    roi:{
+      salaried:[ {cibilMin:800,rate:7.60}, {cibilMin:760,rate:8.05}, {cibilMin:725,rate:8.50}, {cibilMin:700,rate:8.80}, {cibilMin:0,rate:10.00} ],
+      self_employed:[ {cibilMin:750,rate:7.70}, {cibilMin:700,rate:8.20}, {cibilMin:0,rate:9.25} ]
+    },
+    newToCreditRate:8.30,
+    ltv:{
+      salaried:[ {cibilMin:0,pct:90} ],
+      self_employed:[ {cibilMin:0,pct:90} ]
+    },
+    // Processing Fee was not stated anywhere in the policy document provided
+    pf:{ pct:0, min:0, max:0 }, pfUnavailable:true,
+    otherChargesNote:'Source: BoI ROI flyer + policy doc. Salaried uses the published CIBIL-score grid; Self-Employed uses the Bureau Rank (CMR/Equifax) grid mapped onto CIBIL score as an approximation, since there\'s no separate bureau-rank input. Processing Fee was not stated anywhere — showing ₹0 until confirmed. Used-vehicle LTV is 70% (not modelled — no new/used input).'
+  },
+  {
+    id:'b7', name:'HDB Bank', accent:'var(--b7)',
+    // No ROI figures anywhere in the source one-pager — this is a flagged placeholder
+    minCibil:723, minIncome:25000, tenureMin:12, tenureMax:84, salariedMaxFoirPct:60,
+    // One-pager doesn't mention -1/0/NTC — using the same placeholder rate rather than
+    // rejecting new-to-credit customers outright. Confirm with HDB.
+    newToCreditRate:13.00,
+    roi:{
+      salaried:[ {cibilMin:0,rate:13.00} ],
+      self_employed:[ {cibilMin:0,rate:13.00} ]
+    },
+    ltv:{
+      salaried:[ {cibilMin:0,pct:95} ],
+      self_employed:[ {cibilMin:0,pct:95} ]
+    },
+    // PF not stated in the one-pager
+    pf:{ pct:0, min:0, max:0 }, pfUnavailable:true,
+    otherChargesNote:'Source (HDB Bank "Car Policy One Pager"): this document gives LTV, tenure and eligibility only — it never states an ROI figure anywhere, so 13% shown here is a placeholder, NOT their real rate. Salaried Program: Max FOIR 60%, min net salary ₹25,000/mo, loan capped at ₹15L. SEP/SENP (Self-Employed): loan capped at ₹15L, needs 2 years ITR ≥ ₹3L. Loan capping isn\'t modelled as a hard ceiling here. Processing Fee wasn\'t stated — showing ₹0 until confirmed.'
+  },
+  {
+    id:'b8', name:'UCO Bank', accent:'var(--b8)',
+    minCibil:650, minIncome:0, tenureMin:12, tenureMax:84,
+    // "Other than Category A/B" rates used throughout — no input captures the A/B category distinction
+    roi:{
+      salaried:[ {cibilMin:825,rate:7.45}, {cibilMin:800,rate:7.65}, {cibilMin:750,rate:7.75}, {cibilMin:726,rate:8.20}, {cibilMin:700,rate:8.50}, {cibilMin:650,rate:9.05} ],
+      self_employed:[ {cibilMin:825,rate:7.45}, {cibilMin:800,rate:7.65}, {cibilMin:750,rate:7.75}, {cibilMin:726,rate:8.20}, {cibilMin:700,rate:8.50}, {cibilMin:650,rate:9.05} ]
+    },
+    newToCreditRate:8.50,
+    // LTV/Tenure/PF not published in this ROI-only sheet — flagged placeholders
+    ltv:{
+      salaried:[ {cibilMin:0,pct:85} ],
+      self_employed:[ {cibilMin:0,pct:85} ]
+    },
+    pf:{ pct:0, min:0, max:0 }, pfUnavailable:true,
+    otherChargesNote:'Source (UCO Bank "Other Than Electric Vehicle" rate sheet): ROI grid is real (UCO Float + Spread − Strategic Discount), using the "Other than Category A/B" row throughout since there\'s no input for that categorisation. LTV, tenure limits and Processing Fee were not in this sheet — 85% LTV shown is an unconfirmed placeholder, PF is ₹0 pending confirmation. A separate EV rate table exists but isn\'t used here (no vehicle-type input).'
+  },
+  {
+    id:'b9', name:'Tata Capital', accent:'var(--b9)',
+    // Using Product 1 "Premium Car Loan" — TCL's flagship/most broadly-applicable product of the 8 in
+    // their Ready Reckoner. -1 (new-to-credit) is explicitly accepted here, at a lower loan cap.
+    minCibil:700, minIncome:25000, tenureMin:12, tenureMax:84,
+    maxLoanCap:5000000, maxLoanCapNTC:1000000,
+    topNote:'Final data will be available after file login.',
+    // TCL's Ready Reckoner gives LTV/CIBIL/tenure/loan-cap/documentation — it never states an ROI
+    // or Processing Fee anywhere. Both are flagged placeholders, not real TCL numbers.
+    newToCreditRate:12.50,
+    roi:{
+      salaried:[ {cibilMin:0,rate:12.50} ],
+      self_employed:[ {cibilMin:0,rate:12.50} ]
+    },
+    ltv:{
+      salaried:[ {cibilMin:0,pct:90} ],
+      self_employed:[ {cibilMin:0,pct:90} ]
+    },
+    pf:{ pct:0, min:0, max:0 }, pfUnavailable:true,
+    otherChargesNote:'Source (Tata Capital "Ready Reckoner — Passenger Vehicles"): modelling Product 1 "Premium Car Loan" only — TCL has 8 distinct products (Wheelocity, Pre-Approved, Sahaj, Sampark, Balloon, Demo Funding, plus commercial/taxi Sarathi products) with different LTV/tenure/caps, not modelled here. Max loan ₹50L, but capped at ₹10L for new-to-credit (-1 CIBIL) customers. Neither ROI nor Processing Fee is published anywhere in this document — both are flagged placeholders pending TCL\'s actual rate card. ABB (1-time, waived with salary-credit banking) and OHP/EMI-backed-loan conditions for larger loans aren\'t modelled.'
+  }
+];
+
+let state = { employment:'salaried', rateType:'fixed', gcli:'withGcli' };
+
+function inr(n){
+  return '₹' + Math.round(n).toLocaleString('en-IN');
+}
+function pickTier(tiers, cibil){
+  const sorted = [...tiers].sort((a,b)=>b.cibilMin-a.cibilMin);
+  return sorted.find(t=>cibil>=t.cibilMin) || sorted[sorted.length-1];
+}
+function clamp(v,min,max){ return Math.max(min,Math.min(max,v)); }
+
+function getBarodaTier(bank, ctx){
+  const table = bank.rates[ctx.rateType][ctx.gcli];
+  if(ctx.noCibil){
+    return table.find(t=>t.seg === (ctx.income>40000?'gmiAbove40':'gmiBelow40'));
+  }
+  const numeric = table.filter(t=>t.cibilMin!==undefined).sort((a,b)=>b.cibilMin-a.cibilMin);
+  return numeric.find(t=>ctx.cibil>=t.cibilMin) || numeric[numeric.length-1];
+}
+
+function amortize(loanAmount, roi, tenure){
+  const r = roi/12/100, n = tenure;
+  const emi = r === 0 ? loanAmount/n : loanAmount * r * Math.pow(1+r,n) / (Math.pow(1+r,n)-1);
+  const totalPayment = emi * n;
+  return { emi, totalPayment, totalInterest: totalPayment - loanAmount };
+}
+
+// Global underwriting policy (applies across all banks unless a bank explicitly overrides it
+// with its own published figure via bank.salariedMaxFoirPct):
+const SALARIED_MAX_FOIR_PCT = 70;
+const SELF_EMPLOYED_MULTIPLIER_DSCR_GT1 = 4;
+const SELF_EMPLOYED_MULTIPLIER_DSCR_LTE1 = 2.5;
+
+// Reverse of amortize: given the max EMI a customer can afford, back-calculate the loan amount.
+function maxAffordableLoan(maxFoirPct, income, existingEmi, roi, tenure){
+  const maxTotalEmi = (maxFoirPct/100) * income;
+  const maxNewEmi = maxTotalEmi - existingEmi;
+  if(maxNewEmi <= 0) return 0;
+  const r = roi/12/100, n = tenure;
+  if(r === 0) return maxNewEmi * n;
+  return maxNewEmi * (Math.pow(1+r,n) - 1) / (r * Math.pow(1+r,n));
+}
+
+function financeLoan(bank, carPrice, ltvPct, roi, tenure, income, existingEmi, employment, noCibil){
+  const ltvLoanAmount = carPrice * (ltvPct/100);
+  let affordableLoan, method, dscr, multiplier, foirCap;
+  if(employment === 'self_employed'){
+    // Existing-obligation coverage check: DSCR = Income / Existing EMI (no existing EMI = comfortably >1)
+    dscr = existingEmi > 0 ? income / existingEmi : Infinity;
+    multiplier = dscr > 1 ? SELF_EMPLOYED_MULTIPLIER_DSCR_GT1 : SELF_EMPLOYED_MULTIPLIER_DSCR_LTE1;
+    affordableLoan = multiplier * income * 12;
+    method = 'multiplier';
+  } else {
+    foirCap = bank.salariedMaxFoirPct !== undefined ? bank.salariedMaxFoirPct : SALARIED_MAX_FOIR_PCT;
+    affordableLoan = maxAffordableLoan(foirCap, income, existingEmi, roi, tenure);
+    method = 'foir';
+  }
+  // Some banks publish a hard max loan ceiling (independent of LTV/affordability) — e.g. Tata
+  // Capital caps NTC customers at a lower amount than their normal ceiling.
+  const publishedCap = noCibil && bank.maxLoanCapNTC !== undefined ? bank.maxLoanCapNTC : bank.maxLoanCap;
+  const capValue = publishedCap !== undefined ? publishedCap : Infinity;
+  const loanAmount = Math.max(0, Math.min(ltvLoanAmount, affordableLoan, capValue));
+  // Identify which single limit actually binds, so the UI shows one accurate reason, not several.
+  const EPS = 1;
+  const incomeCapped = affordableLoan <= ltvLoanAmount - EPS && affordableLoan <= capValue - EPS;
+  const capBound = capValue <= ltvLoanAmount - EPS && capValue <= affordableLoan - EPS;
+  const downPayment = carPrice - loanAmount;
+  const {emi, totalPayment, totalInterest} = amortize(loanAmount, roi, tenure);
+  const foir = income > 0 ? ((existingEmi+emi)/income)*100 : 0;
+  return { ltvLoanAmount, loanAmount, incomeCapped, capBound, publishedCap, downPayment, emi, totalPayment, totalInterest, foir, method, dscr, multiplier, foirCap };
+}
+
+function getGridRow(bank, {employment, cibil, loanAmount, tenure}){
+  const tband = bank.tenureBands.find(t=>tenure>=t.min && tenure<=t.max) || bank.tenureBands[bank.tenureBands.length-1];
+  const rows = bank.rateGrid.filter(r=> r.tenureBandKey===tband.key && loanAmount>=r.loanMin && loanAmount<r.loanMax);
+  const pool = rows.length ? rows : bank.rateGrid.filter(r=>r.tenureBandKey===tband.key);
+  const eligible = pool.filter(r=>cibil>=r.cibilMin).sort((a,b)=>b.cibilMin-a.cibilMin);
+  return eligible[0] || pool.sort((a,b)=>a.cibilMin-b.cibilMin)[0];
+}
+
+function computeBank(bank, inputs){
+  const {carPrice, cibil, employment, income, tenureReq, rateType, gcli, noCibil, existingEmi} = inputs;
+
+  if(bank.type === 'baroda'){
+    const tier = getBarodaTier(bank, {cibil, income, rateType, gcli, noCibil});
+    const roi = tier.rate;
+    const ltvPct = bank.maxFundingPct;
+    const tenure = clamp(tenureReq, bank.tenureMin, bank.tenureMax);
+    const tenureClipped = tenure !== tenureReq;
+    const tenureExceedsMax = tenureReq > bank.tenureMax;
+    const fin = financeLoan(bank, carPrice, ltvPct, roi, tenure, income, existingEmi, employment, noCibil);
+    const slab = bank.pf.slabs.find(s=>fin.loanAmount<=s.maxLoan);
+    const pf = slab.fee * (1 + bank.pf.gstPct/100);
+    const reasons = [];
+    if(!noCibil && cibil < bank.minCibilRegular) reasons.push(`CIBIL below ${bank.minCibilRegular} — Baroda's Regular Auto Loan grid has no published rate for a real score this low (only their no-history/NTC path, via "New-to-credit", is priced below this)`);
+    if(fin.loanAmount<=0) reasons.push(fin.method==='multiplier' ? `Income-based eligibility (${fin.multiplier}× annual income) computes to zero or negative room for a new loan` : `Existing EMI already consumes the ${fin.foirCap}% FOIR limit — no room for a new loan`);
+    return {
+      eligible: reasons.length===0, reasons, roi, ltvPct, tenure, tenureClipped, tenureExceedsMax,
+      ltvLoanAmount: fin.ltvLoanAmount, loanAmount: fin.loanAmount, incomeCapped: fin.incomeCapped, capBound: fin.capBound, publishedCap: fin.publishedCap, downPayment: fin.downPayment,
+      emi: fin.emi, totalPayment: fin.totalPayment, totalInterest: fin.totalInterest, pf, foir: fin.foir, method: fin.method, dscr: fin.dscr, multiplier: fin.multiplier, foirCap: fin.foirCap,
+      note: bank.preclosureNote[rateType],
+      concessionNote: bank.concessionNote
+    };
+  }
+
+  if(bank.type === 'grid'){
+    const ltvTier = pickTier(bank.ltv[employment], cibil);
+    const ltvPct = ltvTier.pct;
+    const tenure = clamp(tenureReq, bank.tenureMin, bank.tenureMax);
+    const tenureClipped = tenure !== tenureReq;
+    const tenureExceedsMax = tenureReq > bank.tenureMax;
+    const loanForBand = carPrice * (ltvPct/100);
+    // New-to-credit customers are priced via whichever real tier the bank's card groups
+    // -1 / 0 / "No Hit" into, not rejected outright — see newToCreditCibilSubstitute per bank.
+    const lookupCibil = noCibil ? bank.newToCreditCibilSubstitute : cibil;
+    const row = getGridRow(bank, {employment, cibil: lookupCibil, loanAmount: loanForBand, tenure});
+    const roi = employment==='salaried' ? row.salariedRate : row.selfEmployedRate;
+    const fin = financeLoan(bank, carPrice, ltvPct, roi, tenure, income, existingEmi, employment, noCibil);
+    const slab = bank.pf.slabs.find(s=>fin.loanAmount<=s.maxLoan);
+    const pf = slab.fee * (1 + bank.pf.gstPct/100);
+    const reasons = [];
+    if(!noCibil && cibil < bank.minCibil) reasons.push(`CIBIL below ${bank.minCibil}`);
+    if(income < bank.minIncome) reasons.push(`Income below ${inr(bank.minIncome)}/mo`);
+    if(fin.loanAmount<=0) reasons.push(fin.method==='multiplier' ? `Income-based eligibility (${fin.multiplier}× annual income) computes to zero or negative room for a new loan` : `Existing EMI already consumes the ${fin.foirCap}% FOIR limit — no room for a new loan`);
+    return {
+      eligible: reasons.length===0, reasons, roi, ltvPct, tenure, tenureClipped, tenureExceedsMax,
+      ltvLoanAmount: fin.ltvLoanAmount, loanAmount: fin.loanAmount, incomeCapped: fin.incomeCapped, capBound: fin.capBound, publishedCap: fin.publishedCap, downPayment: fin.downPayment,
+      emi: fin.emi, totalPayment: fin.totalPayment, totalInterest: fin.totalInterest, pf, foir: fin.foir, method: fin.method, dscr: fin.dscr, multiplier: fin.multiplier, foirCap: fin.foirCap,
+      note: bank.otherChargesNote, _gridRow: row
+    };
+  }
+
+  const usingNewToCreditRate = noCibil && bank.newToCreditRate !== undefined;
+  const roiTier = pickTier(bank.roi[employment], cibil);
+  const ltvTier = pickTier(bank.ltv[employment], cibil);
+  const roi = usingNewToCreditRate ? bank.newToCreditRate : roiTier.rate;
+  const ltvPct = ltvTier.pct;
+  const tenure = clamp(tenureReq, bank.tenureMin, bank.tenureMax);
+  const tenureClipped = tenure !== tenureReq;
+    const tenureExceedsMax = tenureReq > bank.tenureMax;
+  const fin = financeLoan(bank, carPrice, ltvPct, roi, tenure, income, existingEmi, employment, noCibil);
+  const pfRaw = fin.loanAmount * (bank.pf.pct/100);
+  const pf = clamp(pfRaw, bank.pf.min, bank.pf.max);
+
+  const reasons = [];
+  if(!usingNewToCreditRate && !noCibil && cibil < bank.minCibil) reasons.push(`CIBIL below ${bank.minCibil}`);
+  if(income < bank.minIncome) reasons.push(`Income below ${inr(bank.minIncome)}/mo`);
+  if(fin.loanAmount<=0) reasons.push(fin.method==='multiplier' ? `Income-based eligibility (${fin.multiplier}× annual income) computes to zero or negative room for a new loan` : `Existing EMI already consumes the ${fin.foirCap}% FOIR limit — no room for a new loan`);
+
+  return {
+    eligible: reasons.length===0, reasons, roi, ltvPct, tenure, tenureClipped, tenureExceedsMax,
+    ltvLoanAmount: fin.ltvLoanAmount, loanAmount: fin.loanAmount, incomeCapped: fin.incomeCapped, capBound: fin.capBound, publishedCap: fin.publishedCap, downPayment: fin.downPayment,
+    emi: fin.emi, totalPayment: fin.totalPayment, totalInterest: fin.totalInterest, pf, foir: fin.foir, method: fin.method, dscr: fin.dscr, multiplier: fin.multiplier, foirCap: fin.foirCap, note: bank.otherChargesNote, pfUnavailable: bank.pfUnavailable
+  };
+}
+
+function foirStatus(foir){
+  if(foir<=40) return {cls:'ok', label:'Comfortable'};
+  if(foir<=50) return {cls:'warn', label:'Moderate'};
+  return {cls:'bad', label:'High burden'};
+}
+
+function render(){
+  const carPrice = parseFloat(document.getElementById('carPrice').value)||0;
+  const cibil = clamp(parseInt(document.getElementById('cibil').value)||750, 300, 900);
+  const income = parseFloat(document.getElementById('income').value)||0;
+  const existingEmi = parseFloat(document.getElementById('existingEmi').value)||0;
+  const tenureReq = Math.max(1, parseInt(document.getElementById('tenure').value)||1);
+  const employment = state.employment;
+  const rateType = state.rateType;
+  const gcli = state.gcli;
+  const noCibil = document.getElementById('noCibil').checked;
+
+  document.getElementById('lblPrice').textContent = inr(carPrice);
+  document.getElementById('lblIncome').textContent = inr(income) + '/mo';
+  document.getElementById('lblExistingEmi').textContent = inr(existingEmi) + '/mo';
+  document.getElementById('cibil').disabled = noCibil;
+  document.getElementById('cibil').style.opacity = noCibil ? 0.35 : 1;
+
+  const inputs = {carPrice, cibil, employment, income, existingEmi, tenureReq, rateType, gcli, noCibil};
+  const results = BANK_RULES.map(b=>({bank:b, res:computeBank(b, inputs)}));
+
+  const eligibleResults = results.filter(r=>r.res.eligible);
+  let bestEmiId = null, bestRoiId = null, bestLtvId = null;
+  if(eligibleResults.length){
+    bestEmiId = eligibleResults.reduce((a,b)=> a.res.emi<b.res.emi? a:b).bank.id;
+    bestRoiId = eligibleResults.reduce((a,b)=> a.res.roi<b.res.roi? a:b).bank.id;
+    bestLtvId = eligibleResults.reduce((a,b)=> a.res.ltvPct>b.res.ltvPct? a:b).bank.id;
+  }
+
+  // badges
+  const strip = document.getElementById('badgeStrip');
+  if(eligibleResults.length){
+    const emiWin = results.find(r=>r.bank.id===bestEmiId);
+    const roiWin = results.find(r=>r.bank.id===bestRoiId);
+    const ltvWin = results.find(r=>r.bank.id===bestLtvId);
+    strip.innerHTML = `
+      <div class="badge"><div class="lbl">Lowest EMI</div><div class="v mono" style="color:${emiWin.bank.accent}">${inr(emiWin.res.emi)}/mo</div><div class="who">${emiWin.bank.name}</div></div>
+      <div class="badge"><div class="lbl">Lowest ROI</div><div class="v mono" style="color:${roiWin.bank.accent}">${roiWin.res.roi.toFixed(2)}%</div><div class="who">${roiWin.bank.name}</div></div>
+      <div class="badge"><div class="lbl">Highest LTV</div><div class="v mono" style="color:${ltvWin.bank.accent}">${ltvWin.res.ltvPct}%</div><div class="who">${ltvWin.bank.name}</div></div>
+    `;
+  } else {
+    strip.innerHTML = `<div class="badge"><div class="lbl">Status</div><div class="v" style="color:var(--red)">No bank eligible</div><div class="who">Adjust CIBIL / income</div></div>`;
+  }
+
+  // cards
+  const grid = document.getElementById('bankGrid');
+  grid.innerHTML = '';
+  results.forEach(({bank,res})=>{
+    const isBest = bank.id===bestEmiId;
+    const fs = foirStatus(res.foir);
+    const card = document.createElement('div');
+    card.className = 'card' + (isBest?' best':'');
+    card.style.setProperty('--accent', bank.accent);
+
+    let bodyHtml = '';
+    if(!res.eligible){
+      bodyHtml = `
+        <span class="status bad">Not Eligible</span>
+        ${bank.topNote?`<div class="tenure-warn" style="color:var(--amber);background:rgba(245,166,35,0.12);border-color:rgba(245,166,35,0.4);">${bank.topNote}</div>`:''}
+        <div style="font-size:12.5px;color:var(--muted);line-height:1.6;">
+          ${res.reasons.map(r=>'• '+r).join('<br>')}
+        </div>`;
+    } else {
+      bodyHtml = `
+        <span class="status ${fs.cls==='bad'?'bad':(fs.cls==='warn'?'warn':'ok')}">Eligible</span>
+        ${bank.topNote?`<div class="tenure-warn" style="color:var(--amber);background:rgba(245,166,35,0.12);border-color:rgba(245,166,35,0.4);">${bank.topNote}</div>`:''}
+        ${res.tenureExceedsMax?`<div class="tenure-warn">Maximum loan tenure is ${bank.tenureMax} months for this bank.</div>`:''}
+        <div class="loan-block">
+          <div class="lbl">Loanable Amount</div>
+          <div class="v">${inr(res.loanAmount)}</div>
+          ${res.incomeCapped?`<div class="edit-note" style="color:var(--amber);">Capped by affordability — LTV would allow ${inr(res.ltvLoanAmount)}, but ${employment==='self_employed'?`${res.multiplier}× annual income eligibility`:`existing EMI + Max FOIR ${res.foirCap}%`} limits it here.</div>`:''}
+          ${res.capBound?`<div class="edit-note" style="color:var(--amber);">Capped at this bank's published max loan amount${noCibil?' for new-to-credit customers':''} (₹${(res.publishedCap/100000).toFixed(1)}L).</div>`:''}
+        </div>
+        <div class="emi-block">
+          <div class="lbl">Monthly EMI</div>
+          <div class="v">${inr(res.emi)}<small>/mo</small></div>
+        </div>
+        <div class="dp-block">
+          <div class="lbl">Down Payment Requirement</div>
+          <div class="v">${inr(res.downPayment)}</div>
+        </div>
+        <div class="rows">
+          <div class="r"><div class="l">ROI</div><div class="v">${res.roi.toFixed(2)}%</div></div>
+          <div class="r"><div class="l">Tenure</div><div class="v">${res.tenure} mo${res.tenureClipped?' *':''}</div></div>
+          <div class="r"><div class="l">LTV</div><div class="v">${res.ltvPct}%</div></div>
+          <div class="r"><div class="l">Processing Fee</div><div class="v">${res.pfUnavailable?'Not Available':inr(res.pf)}</div></div>
+          <div class="r"><div class="l">Total Interest</div><div class="v">${inr(res.totalInterest)}</div></div>
+          <div class="r"><div class="l">Total Payable</div><div class="v">${inr(res.totalPayment)}</div></div>
+          <div class="r"><div class="l">Existing EMI</div><div class="v">${inr(existingEmi)}</div></div>
+        </div>
+        ${employment==='self_employed'
+          ? `<div class="foir">Eligibility: <b class="${fs.cls}">${res.multiplier}× Annual Income</b> (DSCR ${res.dscr===Infinity?'∞':res.dscr.toFixed(2)}, ${res.dscr>1?'>1':'≤1'}) · FOIR ${res.foir.toFixed(1)}%</div>`
+          : `<div class="foir">FOIR incl. existing EMI <b class="${fs.cls}">${res.foir.toFixed(1)}%</b> — ${fs.label} (cap ${res.foirCap}%)</div>`}
+        ${(!res.tenureExceedsMax && res.tenureClipped)?`<div class="edit-note">* adjusted to bank tenure limit (${bank.tenureMin}–${bank.tenureMax} mo)</div>`:''}
+        ${res.note?`<div class="edit-note">${bank.type==='baroda'?'Preclosure: ':''}${res.note}</div>`:''}
+        ${res.concessionNote?`<div class="edit-note">${res.concessionNote}</div>`:''}
+      `;
+    }
+
+    const editPanelHtml = bank.type === 'baroda' ? `
+        <div class="grid2">
+          <div><label>ROI % (current tier)</label><input type="number" step="0.05" class="edit-roi-baroda" data-id="${bank.id}" value="${res.eligible?res.roi:''}"></div>
+          <div><label>Max Funding % (LTV)</label><input type="number" step="1" class="edit-ltv-baroda" data-id="${bank.id}" value="${bank.maxFundingPct}"></div>
+          <div><label>PF ≤₹10L (before GST)</label><input type="number" step="100" class="edit-pf-slab1" data-id="${bank.id}" value="${bank.pf.slabs[0].fee}"></div>
+          <div><label>PF &gt;₹10L (before GST)</label><input type="number" step="100" class="edit-pf-slab2" data-id="${bank.id}" value="${bank.pf.slabs[1].fee}"></div>
+          <div><label>GST %</label><input type="number" step="1" class="edit-pf-gst" data-id="${bank.id}" value="${bank.pf.gstPct}"></div>
+          <div><label>Tenure Min (mo)</label><input type="number" step="1" class="edit-tmin" data-id="${bank.id}" value="${bank.tenureMin}"></div>
+          <div><label>Tenure Max (mo)</label><input type="number" step="1" class="edit-tmax" data-id="${bank.id}" value="${bank.tenureMax}"></div>
+          <div><label>Salaried Max FOIR % (override)</label><input type="number" step="1" class="edit-maxfoir" data-id="${bank.id}" value="${bank.salariedMaxFoirPct !== undefined ? bank.salariedMaxFoirPct : 70}"></div>
+        </div>
+        <div class="edit-note">ROI edits the tier matching the current Rate Type (${rateType}) + GCLI (${gcli}) + ${noCibil?'no-CIBIL/GMI':'CIBIL '+cibil} scenario only.</div>
+    ` : bank.type === 'grid' ? `
+        <div class="grid2">
+          <div><label>ROI % (current cell)</label><input type="number" step="0.05" class="edit-roi-grid" data-id="${bank.id}" value="${res.eligible?res.roi:''}"></div>
+          <div><label>LTV % (this tier)</label><input type="number" step="1" class="edit-ltv" data-id="${bank.id}" value="${res.ltvPct}"></div>
+          <div><label>PF slab 1 (before GST)</label><input type="number" step="100" class="edit-pf-slab1" data-id="${bank.id}" value="${bank.pf.slabs[0].fee}"></div>
+          <div><label>PF slab top (before GST)</label><input type="number" step="100" class="edit-pf-slab2" data-id="${bank.id}" value="${bank.pf.slabs[bank.pf.slabs.length-1].fee}"></div>
+          <div><label>GST %</label><input type="number" step="1" class="edit-pf-gst" data-id="${bank.id}" value="${bank.pf.gstPct}"></div>
+          <div><label>Min CIBIL</label><input type="number" step="5" class="edit-mincibil" data-id="${bank.id}" value="${bank.minCibil}"></div>
+          <div><label>Tenure Min (mo)</label><input type="number" step="1" class="edit-tmin" data-id="${bank.id}" value="${bank.tenureMin}"></div>
+          <div><label>Tenure Max (mo)</label><input type="number" step="1" class="edit-tmax" data-id="${bank.id}" value="${bank.tenureMax}"></div>
+          <div><label>Salaried Max FOIR % (override)</label><input type="number" step="1" class="edit-maxfoir" data-id="${bank.id}" value="${bank.salariedMaxFoirPct !== undefined ? bank.salariedMaxFoirPct : 70}"></div>
+        </div>
+        <div class="edit-note">ROI edits the exact grid cell matching the current loan-amount band, CIBIL band, tenure band and ${employment==='salaried'?'Salaried':'Self-Employed'} column. Other cells in the grid are unaffected.</div>
+    ` : `
+        <div class="grid2">
+          <div><label>ROI % (this tier)</label><input type="number" step="0.05" class="edit-roi" data-id="${bank.id}" value="${res.roi}"></div>
+          <div><label>LTV % (this tier)</label><input type="number" step="1" class="edit-ltv" data-id="${bank.id}" value="${res.ltvPct}"></div>
+          <div><label>PF %</label><input type="number" step="0.05" class="edit-pfpct" data-id="${bank.id}" value="${bank.pf.pct}"></div>
+          <div><label>PF Min ₹</label><input type="number" step="100" class="edit-pfmin" data-id="${bank.id}" value="${bank.pf.min}"></div>
+          <div><label>PF Max ₹</label><input type="number" step="100" class="edit-pfmax" data-id="${bank.id}" value="${bank.pf.max}"></div>
+          <div><label>Min CIBIL</label><input type="number" step="5" class="edit-mincibil" data-id="${bank.id}" value="${bank.minCibil}"></div>
+          <div><label>Tenure Min (mo)</label><input type="number" step="6" class="edit-tmin" data-id="${bank.id}" value="${bank.tenureMin}"></div>
+          <div><label>Tenure Max (mo)</label><input type="number" step="6" class="edit-tmax" data-id="${bank.id}" value="${bank.tenureMax}"></div>
+          <div><label>Salaried Max FOIR % (override)</label><input type="number" step="1" class="edit-maxfoir" data-id="${bank.id}" value="${bank.salariedMaxFoirPct !== undefined ? bank.salariedMaxFoirPct : 70}"></div>
+        </div>
+        <div class="edit-note">Editing ROI/LTV updates the rate tier matching the current CIBIL (${cibil}) + ${employment==='salaried'?'Salaried':'Self-Employed'} scenario only. Other tiers keep their placeholder values until you edit them at that scenario.</div>
+    `;
+
+    card.innerHTML = `
+      ${isBest?'<div class="ribbon">Best EMI</div>':''}
+      <div class="card-head">
+        <div class="bank-name"><span class="dot"></span><input value="${bank.name}" data-id="${bank.id}" class="bankNameInput"></div>
+        <button class="gear" data-id="${bank.id}">⚙</button>
+      </div>
+      ${bodyHtml}
+      <div class="edit-panel" id="edit-${bank.id}">${editPanelHtml}</div>
+    `;
+    grid.appendChild(card);
+  });
+
+  // rebind edit interactions
+  document.querySelectorAll('.gear').forEach(btn=>{
+    btn.onclick = ()=> document.getElementById('edit-'+btn.dataset.id).classList.toggle('open');
+  });
+  document.querySelectorAll('.bankNameInput').forEach(inp=>{
+    inp.onchange = ()=>{
+      const b = BANK_RULES.find(x=>x.id===inp.dataset.id);
+      b.name = inp.value || b.name;
+      render();
+    };
+  });
+  document.querySelectorAll('.edit-roi').forEach(inp=>{
+    inp.onchange = ()=>{
+      const b = BANK_RULES.find(x=>x.id===inp.dataset.id);
+      const tier = pickTier(b.roi[state.employment], cibil);
+      tier.rate = parseFloat(inp.value)||tier.rate;
+      render();
+    };
+  });
+  document.querySelectorAll('.edit-ltv').forEach(inp=>{
+    inp.onchange = ()=>{
+      const b = BANK_RULES.find(x=>x.id===inp.dataset.id);
+      const tier = pickTier(b.ltv[state.employment], cibil);
+      tier.pct = parseFloat(inp.value)||tier.pct;
+      render();
+    };
+  });
+  document.querySelectorAll('.edit-pfpct').forEach(inp=>{
+    inp.onchange = ()=>{ BANK_RULES.find(x=>x.id===inp.dataset.id).pf.pct = parseFloat(inp.value)||0; render(); };
+  });
+  document.querySelectorAll('.edit-pfmin').forEach(inp=>{
+    inp.onchange = ()=>{ BANK_RULES.find(x=>x.id===inp.dataset.id).pf.min = parseFloat(inp.value)||0; render(); };
+  });
+  document.querySelectorAll('.edit-pfmax').forEach(inp=>{
+    inp.onchange = ()=>{ BANK_RULES.find(x=>x.id===inp.dataset.id).pf.max = parseFloat(inp.value)||0; render(); };
+  });
+  document.querySelectorAll('.edit-mincibil').forEach(inp=>{
+    inp.onchange = ()=>{ BANK_RULES.find(x=>x.id===inp.dataset.id).minCibil = parseFloat(inp.value)||0; render(); };
+  });
+  document.querySelectorAll('.edit-tmin').forEach(inp=>{
+    inp.onchange = ()=>{ BANK_RULES.find(x=>x.id===inp.dataset.id).tenureMin = parseFloat(inp.value)||12; render(); };
+  });
+  document.querySelectorAll('.edit-tmax').forEach(inp=>{
+    inp.onchange = ()=>{ BANK_RULES.find(x=>x.id===inp.dataset.id).tenureMax = parseFloat(inp.value)||84; render(); };
+  });
+  document.querySelectorAll('.edit-roi-baroda').forEach(inp=>{
+    inp.onchange = ()=>{
+      const b = BANK_RULES.find(x=>x.id===inp.dataset.id);
+      const tier = getBarodaTier(b, {cibil, income, rateType:state.rateType, gcli:state.gcli, noCibil: document.getElementById('noCibil').checked});
+      tier.rate = parseFloat(inp.value)||tier.rate;
+      render();
+    };
+  });
+  document.querySelectorAll('.edit-ltv-baroda').forEach(inp=>{
+    inp.onchange = ()=>{ BANK_RULES.find(x=>x.id===inp.dataset.id).maxFundingPct = parseFloat(inp.value)||90; render(); };
+  });
+  document.querySelectorAll('.edit-pf-slab1').forEach(inp=>{
+    inp.onchange = ()=>{ BANK_RULES.find(x=>x.id===inp.dataset.id).pf.slabs[0].fee = parseFloat(inp.value)||0; render(); };
+  });
+  document.querySelectorAll('.edit-pf-slab2').forEach(inp=>{
+    inp.onchange = ()=>{
+      const b = BANK_RULES.find(x=>x.id===inp.dataset.id);
+      b.pf.slabs[b.pf.slabs.length-1].fee = parseFloat(inp.value)||0;
+      render();
+    };
+  });
+  document.querySelectorAll('.edit-pf-gst').forEach(inp=>{
+    inp.onchange = ()=>{ BANK_RULES.find(x=>x.id===inp.dataset.id).pf.gstPct = parseFloat(inp.value)||0; render(); };
+  });
+  document.querySelectorAll('.edit-roi-grid').forEach(inp=>{
+    inp.onchange = ()=>{
+      const b = BANK_RULES.find(x=>x.id===inp.dataset.id);
+      const ltvTier = pickTier(b.ltv[state.employment], cibil);
+      const loanForBand = carPrice * (ltvTier.pct/100);
+      const tenureVal = clamp(tenureReq, b.tenureMin, b.tenureMax);
+      const row = getGridRow(b, {employment: state.employment, cibil, loanAmount: loanForBand, tenure: tenureVal});
+      const val = parseFloat(inp.value);
+      if(!isNaN(val)){
+        if(state.employment==='salaried') row.salariedRate = val; else row.selfEmployedRate = val;
+      }
+      render();
+    };
+  });
+  document.querySelectorAll('.edit-maxfoir').forEach(inp=>{
+    inp.onchange = ()=>{ BANK_RULES.find(x=>x.id===inp.dataset.id).salariedMaxFoirPct = parseFloat(inp.value)||70; render(); };
+  });
+
+  // compare bars
+  const maxEmi = Math.max(...results.filter(r=>r.res.eligible).map(r=>r.res.emi), 1);
+  const bars = document.getElementById('compareBars');
+  bars.innerHTML = results.map(({bank,res})=>{
+    const w = res.eligible ? Math.max(4,(res.emi/maxEmi)*100) : 0;
+    return `
+      <div class="bar-row">
+        <div class="name">${bank.name}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${w}%;background:${bank.accent}"></div></div>
+        <div class="amt">${res.eligible?inr(res.emi):'—'}</div>
+      </div>`;
+  }).join('');
+}
+
+// input bindings
+['carPrice','cibil','income','existingEmi','tenure'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', render);
+});
+document.querySelectorAll('#empSeg button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#empSeg button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    state.employment = btn.dataset.val;
+    render();
+  });
+});
+document.querySelectorAll('#rateTypeSeg button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#rateTypeSeg button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    state.rateType = btn.dataset.val;
+    render();
+  });
+});
+document.getElementById('noCibil').addEventListener('change', render);
+
+render();
+</script>
+</body>
+</html>

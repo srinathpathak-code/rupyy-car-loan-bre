@@ -29,6 +29,8 @@
     --b7:#6b3fa0; /* HDB Bank */
     --b8:#00594c; /* UCO Bank */
     --b9:#54b948; /* Tata Capital */
+    --b10:#f5821f; /* AU Bank */
+    --b11:#00a99d; /* ESAF Bank */
     --radius:14px;
   }
   *{box-sizing:border-box;}
@@ -110,6 +112,10 @@
   .hint{font-size:11px;color:var(--muted-dim);margin-top:14px;line-height:1.5;border-top:1px dashed var(--line);padding-top:12px;}
 
   /* ---------- Top strip: badges ---------- */
+  .policy-banner{padding:11px 15px;border-radius:10px;font-size:12.5px;line-height:1.5;margin-bottom:10px;}
+  .policy-banner.warn{background:rgba(245,166,35,0.12);border:1px solid rgba(245,166,35,0.4);color:var(--amber);}
+  .policy-banner.good{background:rgba(242,199,68,0.12);border:1px solid rgba(242,199,68,0.4);color:var(--gold);}
+
   .strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:20px;}
   .badge{
     background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px;
@@ -178,6 +184,11 @@
   .tenure-warn{margin-top:10px;padding:8px 11px;background:rgba(239,90,111,0.12);border:1px solid rgba(239,90,111,0.4);
     border-radius:9px;color:var(--red);font-weight:700;font-size:12px;line-height:1.4;}
 
+  .docs-block{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);}
+  .docs-lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted-dim);font-weight:700;margin-bottom:6px;}
+  .docs-list{margin:0;padding-left:18px;font-size:12px;color:var(--muted);line-height:1.7;}
+  .docs-list li{margin-bottom:2px;}
+
   .edit-panel{display:none;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);}
   .edit-panel.open{display:block;}
   .edit-panel .grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
@@ -207,7 +218,7 @@
     <div class="brand-mark"><span>₹</span></div>
     <div>
       <h1>RUPYY RATE BOARD</h1>
-      <p>Car Loan BRE — 9 lenders compared live: Baroda, ICICI, HDFC, Axis, Federal, Bank of India, HDB, UCO, Tata Capital</p>
+      <p>Car Loan BRE — 11 lenders available (shown here depend on Registration Type &amp; CIBIL band)</p>
     </div>
   </div>
   <div class="live"><span class="live-dot"></span> Live calculation</div>
@@ -218,6 +229,14 @@
   <!-- INPUT PANEL -->
   <div class="panel">
     <h2>Customer &amp; Loan Inputs</h2>
+
+    <div class="field">
+      <label>Registration Type</label>
+      <div class="seg" id="regTypeSeg">
+        <button data-val="personal" class="active">Personal</button>
+        <button data-val="commercial">Commercial</button>
+      </div>
+    </div>
 
     <div class="field">
       <label>Car On-Road Price <span class="val" id="lblPrice"></span></label>
@@ -263,6 +282,19 @@
     </div>
 
     <div class="field">
+      <label>Residence Type</label>
+      <div class="seg" id="residenceSeg">
+        <button data-val="self_owned" class="active">Self-Owned</button>
+        <button data-val="rented">Rented</button>
+      </div>
+    </div>
+
+    <div class="field" id="incomeProofField" style="display:flex;align-items:center;gap:8px;">
+      <input type="checkbox" id="incomeProofAvailable" checked style="accent-color:var(--gold);width:15px;height:15px;">
+      <label for="incomeProofAvailable" style="margin:0;font-size:12px;">Income proof available</label>
+    </div>
+
+    <div class="field">
       <label>Rate Type</label>
       <div class="seg" id="rateTypeSeg">
         <button data-val="fixed" class="active">Fixed</button>
@@ -273,6 +305,7 @@
 
   <!-- MAIN -->
   <div>
+    <div id="policyBanners"></div>
     <div class="strip" id="badgeStrip"></div>
     <div class="grid" id="bankGrid"></div>
 
@@ -288,7 +321,9 @@
   <b>How this BRE works:</b> Loanable Amount is the <b>lower of two limits</b>: (a) On-Road Price × LTV%, and (b) an income-based affordability cap derived from Existing Monthly EMI — the bank works out the maximum new EMI that keeps (Existing EMI + New EMI) ÷ Income within its Max FOIR%, then reverse-calculates the loan amount that EMI can support at that bank's ROI and tenure. Raising Existing Monthly EMI therefore <b>reduces the Loanable Amount</b> (shown with an amber note when this cap kicks in) rather than just flagging FOIR after the fact. EMI itself is reducing-balance: EMI = P·r·(1+r)ⁿ / ((1+r)ⁿ−1). Processing Fee (PF) = Loanable Amount × PF%, clamped between each bank's min/max PF (or a flat slab fee for Baroda-style banks). A bank shows Not Eligible only when Existing EMI alone already exceeds its Max FOIR% budget, leaving zero room for any new loan.<br><br>
   <b>Bank of Baroda</b> uses its real published card (W.E.F 12.06.2026), Regular Auto Loan segment: 90% max funding, CIBIL-slab ROI by Fixed/Floating &amp; With/Without GCLI, flat processing fee by loan slab (+18% GST), min tenure 37 mo. Not modeled: Govt/Defence/Company customer categories, the 96-month EV tenure extension (needs a vehicle-type input), and the 0.15–0.50% ROI concessions (EV / existing home loan / 50% collateral) — say the word if you want any of these added. Monthly Income is used as a stand-in for GMI on the "-1" no-score rows.<br><br>
   <b>Underwriting policy update:</b> Salaried eligibility now uses Max FOIR 70% (a bank shows its own published figure instead where one exists — HDB's Salaried Program states 60%). Self-Employed eligibility no longer uses FOIR at all — it's capped at a multiple of annual Gross Monthly Income: 4× if DSCR &gt; 1, 2.5× if DSCR ≤ 1, where DSCR = Income ÷ Existing Monthly EMI. Each card shows which method applied and the resulting cap.<br><br>
-  <b>Minimum CIBIL floors:</b> Bank of Baroda rejects below 726 (their Regular Auto Loan grid has no real-score tier below that — only their no-history/NTC path is priced lower). ICICI, HDFC and Bank of India reject below 675. New-to-credit customers (checkbox) bypass these floors where a bank publishes a separate no-history rate.
+  <b>Minimum CIBIL floors:</b> Bank of Baroda rejects below 726 (their Regular Auto Loan grid has no real-score tier below that — only their no-history/NTC path is priced lower). ICICI, HDFC and Bank of India reject below 675. New-to-credit customers (checkbox) bypass these floors where a bank publishes a separate no-history rate.<br><br>
+  <b>Registration Type policy (new):</b> <b>Personal</b> use — CIBIL 700+ shows all 11 lenders; CIBIL 650–699 is restricted to AU Bank, HDB Bank and ESAF Bank only, per policy. <b>Commercial</b> use shows only TATA Capital, AU Bank and HDB Bank — every PSU bank and every other private bank is excluded outright, regardless of CIBIL or income, per policy. Both registration types enforce a company-wide minimum income of ₹30,000/month, overriding any lower figure an individual bank might otherwise publish. HDB additionally requires self-owned residence for commercial cases — rented is rejected outright for HDB commercial only. AU Bank and ESAF Bank have no real rate card on file; every number shown for them is a flagged placeholder pending their actual policy documents.<br><br>
+  <b>Documents Required</b> (shown per card) follows Residence Type (Self-Owned → Electricity Bill; Rented → Rent Agreement + Permanent Address Electricity Bill, plus a Guarantor for commercial cases) and, for Personal use, whether Income Proof is available (unticking it swaps "Income Proof" for a note on alternate/bank-statement-based assessment and shows a non-income-proof indicative ROI range of 9.50–12% at the top of the page). A <b>Preferred Profile</b> banner appears for CIBIL 750+ with income ₹50,000+, noting that promotional ROI as low as 7.75% may be available subject to the individual bank's own approval — it's informational only and doesn't override any bank's actual computed rate.
 </footer>
 
 <script>
@@ -305,7 +340,7 @@ const GST_PCT = 18;
 
 const BANK_RULES = [
   {
-    id:'b1', name:'Bank of Baroda', accent:'var(--b1)', type:'baroda',
+    id:'b1', name:'Bank of Baroda', accent:'var(--b1)', type:'baroda', category:'psu', vehicleTypes:['personal'],
     maxFundingPct:90, tenureMin:37, tenureMax:84,
     // Baroda's Regular Auto Loan grid only publishes real-score tiers at 726+ (771/751/726).
     // Below 726 there is NO published rate for an actual bad-history score — only the
@@ -329,7 +364,7 @@ const BANK_RULES = [
     concessionNote:'Concessions available (not auto-applied): −0.15% EV, −0.25% existing home loan, −0.50% with 50% collateral — subject to floor of 7.60% Floating / 8.50% Fixed.'
   },
   {
-    id:'b2', name:'ICICI Bank', accent:'var(--b2)', type:'grid',
+    id:'b2', name:'ICICI Bank', accent:'var(--b2)', type:'grid', category:'private', vehicleTypes:['personal'],
     minCibil:675, minIncome:0, tenureMin:19, tenureMax:84,
     // Per ICICI's card, "-1" (no history) is grouped INTO the 730~749 row, priced the same —
     // not rejected and not the worst tier. Use a CIBIL substitute inside that band for lookup.
@@ -363,7 +398,7 @@ const BANK_RULES = [
     otherChargesNote:'Plus Documentation charges ₹500, RC charges ₹600, and stamp duty as applicable (all excl. GST) — not included in the Processing Fee above. Max rate/PF ceiling per bank card: 2% of loan or ₹20,000, whichever is higher.'
   },
   {
-    id:'b3', name:'HDFC Bank', accent:'var(--b3)', type:'grid',
+    id:'b3', name:'HDFC Bank', accent:'var(--b3)', type:'grid', category:'private', vehicleTypes:['personal'],
     minCibil:675, minIncome:0, tenureMin:12, tenureMax:84,
     // HDFC's Rack Grid literally labels this tier "No Hit, < 730" — new-to-credit customers
     // are already priced into the bottom tier, same as a real sub-730 score.
@@ -400,7 +435,7 @@ const BANK_RULES = [
     otherChargesNote:'Self-Employed rate for loans ≥ ₹20L (39–84mo) was not published separately — Salaried rate reused as an estimate. Confirm before quoting.'
   },
   {
-    id:'b4', name:'Axis Bank', accent:'var(--b4)', type:'grid',
+    id:'b4', name:'Axis Bank', accent:'var(--b4)', type:'grid', category:'private', vehicleTypes:['personal'],
     minCibil:675, minIncome:0, tenureMin:12, tenureMax:84,
     // Their own card explicitly says 0 & -1 CIBIL are priced under the 700-729 bucket — not rejected.
     newToCreditCibilSubstitute:715,
@@ -434,7 +469,7 @@ const BANK_RULES = [
     otherChargesNote:'Source: Axis Bank New Car Rate Plan (eff. 1–31 Jul 2026), CAT C used as the default car category (A/B/C+/D would price differently — not modelled, no category input). LTV% was never published — placeholder shown, unconfirmed. 0 & -1 CIBIL priced under the 700–729 band per their own instruction. Rates carry an MCLR floor and city-tier/channel loadings not modelled here.'
   },
   {
-    id:'b5', name:'Federal Bank', accent:'var(--b5)',
+    id:'b5', name:'Federal Bank', accent:'var(--b5)', category:'private', vehicleTypes:['personal'],
     // Only a single "starts from 8%" rate was published — no CIBIL-tier grid given
     minCibil:720, minIncome:0, tenureMin:12, tenureMax:84,
     // Federal's document doesn't mention -1/0/NTC separately — using their one published rate
@@ -453,7 +488,7 @@ const BANK_RULES = [
     otherChargesNote:'Source (Federal Bank, Mar-2026): ROI is a single "starts from 8%" headline, not a full CIBIL-tier grid. Min CIBIL 720 shown applies up to ₹25L; loans ₹25–50L require 730. Processing Fee shows a "50% waiver" but the base fee was never stated, so PF here is ₹0 — confirm the actual fee before quoting. Max tenure can extend to 96 months for salaried customers with CIBIL ≥750 or for EVs — not modelled (no vehicle-type input).'
   },
   {
-    id:'b6', name:'Bank of India', accent:'var(--b6)',
+    id:'b6', name:'Bank of India', accent:'var(--b6)', category:'psu', vehicleTypes:['personal'],
     minCibil:675, minIncome:0, tenureMin:12, tenureMax:84,
     // Salaried: personal CIBIL score grid. Self-Employed: Bureau Rank (CMR/Equifax) grid,
     // approximated against CIBIL score since there's no separate bureau-rank input.
@@ -471,7 +506,7 @@ const BANK_RULES = [
     otherChargesNote:'Source: BoI ROI flyer + policy doc. Salaried uses the published CIBIL-score grid; Self-Employed uses the Bureau Rank (CMR/Equifax) grid mapped onto CIBIL score as an approximation, since there\'s no separate bureau-rank input. Processing Fee was not stated anywhere — showing ₹0 until confirmed. Used-vehicle LTV is 70% (not modelled — no new/used input).'
   },
   {
-    id:'b7', name:'HDB Bank', accent:'var(--b7)',
+    id:'b7', name:'HDB Bank', accent:'var(--b7)', category:'nbfc', vehicleTypes:['personal','commercial'],
     // No ROI figures anywhere in the source one-pager — this is a flagged placeholder
     minCibil:723, minIncome:25000, tenureMin:12, tenureMax:84, salariedMaxFoirPct:60,
     // One-pager doesn't mention -1/0/NTC — using the same placeholder rate rather than
@@ -490,12 +525,14 @@ const BANK_RULES = [
     otherChargesNote:'Source (HDB Bank "Car Policy One Pager"): this document gives LTV, tenure and eligibility only — it never states an ROI figure anywhere, so 13% shown here is a placeholder, NOT their real rate. Salaried Program: Max FOIR 60%, min net salary ₹25,000/mo, loan capped at ₹15L. SEP/SENP (Self-Employed): loan capped at ₹15L, needs 2 years ITR ≥ ₹3L. Loan capping isn\'t modelled as a hard ceiling here. Processing Fee wasn\'t stated — showing ₹0 until confirmed.'
   },
   {
-    id:'b8', name:'UCO Bank', accent:'var(--b8)',
-    minCibil:650, minIncome:0, tenureMin:12, tenureMax:84,
+    id:'b8', name:'UCO Bank', accent:'var(--b8)', category:'psu', vehicleTypes:['personal'],
+    // Policy override: hard minimum CIBIL of 700 for UCO Bank — their own real card goes lower
+    // (650-699 at 9.05%), but that tier is disabled here per internal policy.
+    minCibil:700, minIncome:0, tenureMin:12, tenureMax:84,
     // "Other than Category A/B" rates used throughout — no input captures the A/B category distinction
     roi:{
-      salaried:[ {cibilMin:825,rate:7.45}, {cibilMin:800,rate:7.65}, {cibilMin:750,rate:7.75}, {cibilMin:726,rate:8.20}, {cibilMin:700,rate:8.50}, {cibilMin:650,rate:9.05} ],
-      self_employed:[ {cibilMin:825,rate:7.45}, {cibilMin:800,rate:7.65}, {cibilMin:750,rate:7.75}, {cibilMin:726,rate:8.20}, {cibilMin:700,rate:8.50}, {cibilMin:650,rate:9.05} ]
+      salaried:[ {cibilMin:825,rate:7.45}, {cibilMin:800,rate:7.65}, {cibilMin:750,rate:7.75}, {cibilMin:726,rate:8.20}, {cibilMin:700,rate:8.50} ],
+      self_employed:[ {cibilMin:825,rate:7.45}, {cibilMin:800,rate:7.65}, {cibilMin:750,rate:7.75}, {cibilMin:726,rate:8.20}, {cibilMin:700,rate:8.50} ]
     },
     newToCreditRate:8.50,
     // LTV/Tenure/PF not published in this ROI-only sheet — flagged placeholders
@@ -504,10 +541,10 @@ const BANK_RULES = [
       self_employed:[ {cibilMin:0,pct:85} ]
     },
     pf:{ pct:0, min:0, max:0 }, pfUnavailable:true,
-    otherChargesNote:'Source (UCO Bank "Other Than Electric Vehicle" rate sheet): ROI grid is real (UCO Float + Spread − Strategic Discount), using the "Other than Category A/B" row throughout since there\'s no input for that categorisation. LTV, tenure limits and Processing Fee were not in this sheet — 85% LTV shown is an unconfirmed placeholder, PF is ₹0 pending confirmation. A separate EV rate table exists but isn\'t used here (no vehicle-type input).'
+    otherChargesNote:'Source (UCO Bank "Other Than Electric Vehicle" rate sheet): ROI grid is real (UCO Float + Spread − Strategic Discount), using the "Other than Category A/B" row throughout since there\'s no input for that categorisation. LTV, tenure limits and Processing Fee were not in this sheet — 85% LTV shown is an unconfirmed placeholder, PF is ₹0 pending confirmation. Policy sets a hard 700 minimum CIBIL here — UCO\'s own card actually goes down to 650 (9.05%), but that tier is disabled per internal policy. A separate EV rate table exists but isn\'t used here (no vehicle-type input).'
   },
   {
-    id:'b9', name:'Tata Capital', accent:'var(--b9)',
+    id:'b9', name:'Tata Capital', accent:'var(--b9)', category:'nbfc', vehicleTypes:['personal','commercial'],
     // Using Product 1 "Premium Car Loan" as the base product, but CIBIL tiering below is a
     // custom internal policy override — NOT what TCL's Ready Reckoner actually states (their
     // doc says a flat "700 & -1" floor with no sub-700 tiers at all).
@@ -528,10 +565,45 @@ const BANK_RULES = [
     },
     pf:{ pct:0, min:0, max:0 }, pfUnavailable:true,
     otherChargesNote:'Source (Tata Capital "Ready Reckoner — Passenger Vehicles"): modelling Product 1 "Premium Car Loan" — TCL has 8 distinct products (Wheelocity, Pre-Approved, Sahaj, Sampark, Balloon, Demo Funding, plus commercial/taxi Sarathi products) with different LTV/tenure/caps, not modelled here. Max loan ₹50L, capped at ₹10L for new-to-credit customers. CIBIL≥700: 13.00% (set to mirror HDB Bank\'s rate). CIBIL 650–699: 14.00%. CIBIL 600–649: 15.50%. Below 600: not eligible. This tiering is an internal policy override, not TCL\'s own published grid — TCL\'s actual document states only a flat "700 & -1" minimum with no rate figures at all. Processing Fee remains unpublished.'
+  },
+  {
+    id:'b10', name:'AU Bank', accent:'var(--b10)', category:'private', vehicleTypes:['personal','commercial'],
+    // No rate card was ever provided for AU Bank — every number here is a flagged placeholder.
+    // Added because policy explicitly names AU Bank as eligible for CIBIL 650–699 (personal) and
+    // as one of only 3 banks allowed for commercial vehicle cases.
+    minCibil:650, minIncome:30000, tenureMin:12, tenureMax:84,
+    newToCreditRate:13.50,
+    roi:{
+      salaried:[ {cibilMin:0,rate:13.50} ],
+      self_employed:[ {cibilMin:0,rate:13.50} ]
+    },
+    ltv:{
+      salaried:[ {cibilMin:0,pct:85} ],
+      self_employed:[ {cibilMin:0,pct:85} ]
+    },
+    pf:{ pct:0, min:0, max:0 }, pfUnavailable:true,
+    otherChargesNote:'No rate card has been provided for AU Bank — ROI, LTV, tenure and PF are all placeholders, not real AU Bank figures. Added solely because internal policy names AU Bank as eligible for CIBIL 650–699 (personal) and as one of the 3 permitted commercial-vehicle lenders. Replace every number here before quoting a real customer.'
+  },
+  {
+    id:'b11', name:'ESAF Bank', accent:'var(--b11)', category:'sfb', vehicleTypes:['personal'],
+    // No rate card was ever provided for ESAF — every number here is a flagged placeholder.
+    // Added because policy explicitly names ESAF as eligible for CIBIL 650–699 (personal use only).
+    minCibil:650, minIncome:30000, tenureMin:12, tenureMax:84,
+    newToCreditRate:14.00,
+    roi:{
+      salaried:[ {cibilMin:0,rate:14.00} ],
+      self_employed:[ {cibilMin:0,rate:14.00} ]
+    },
+    ltv:{
+      salaried:[ {cibilMin:0,pct:80} ],
+      self_employed:[ {cibilMin:0,pct:80} ]
+    },
+    pf:{ pct:0, min:0, max:0 }, pfUnavailable:true,
+    otherChargesNote:'No rate card has been provided for ESAF Bank — ROI, LTV, tenure and PF are all placeholders, not real ESAF figures. Added solely because internal policy names ESAF as eligible for CIBIL 650–699 (personal use). ESAF is not listed as a commercial-vehicle lender under this policy. Replace every number here before quoting a real customer.'
   }
 ];
 
-let state = { employment:'salaried', rateType:'fixed', gcli:'withGcli' };
+let state = { employment:'salaried', rateType:'fixed', gcli:'withGcli', registrationType:'personal', residenceType:'self_owned' };
 
 function inr(n){
   return '₹' + Math.round(n).toLocaleString('en-IN');
@@ -561,6 +633,9 @@ function amortize(loanAmount, roi, tenure){
 // Global underwriting policy (applies across all banks unless a bank explicitly overrides it
 // with its own published figure via bank.salariedMaxFoirPct):
 const SALARIED_MAX_FOIR_PCT = 70;
+// Company-wide minimum income floor — applies on top of (never below) whatever a bank itself
+// publishes, for both Personal and Commercial registration types.
+const POLICY_MIN_INCOME = 30000;
 const SELF_EMPLOYED_MULTIPLIER_DSCR_GT1 = 4;
 const SELF_EMPLOYED_MULTIPLIER_DSCR_LTE1 = 2.5;
 
@@ -633,6 +708,8 @@ function computeBank(bank, inputs){
     const pf = slab.fee * (1 + bank.pf.gstPct/100);
     const reasons = [];
     if(!noCibil && cibil < bank.minCibilRegular) reasons.push(`CIBIL below ${bank.minCibilRegular} — Baroda's Regular Auto Loan grid has no published rate for a real score this low (only their no-history/NTC path, via "New-to-credit", is priced below this)`);
+    const minIncomeReq = Math.max(bank.minIncome||0, POLICY_MIN_INCOME);
+    if(income < minIncomeReq) reasons.push(`Income below ${inr(minIncomeReq)}/mo`);
     if(fin.loanAmount<=0) reasons.push(fin.method==='multiplier' ? `Income-based eligibility (${fin.multiplier}× annual income) computes to zero or negative room for a new loan` : `Existing EMI already consumes the ${fin.foirCap}% FOIR limit — no room for a new loan`);
     return {
       eligible: reasons.length===0, reasons, roi, ltvPct, tenure, tenureClipped, tenureExceedsMax,
@@ -660,7 +737,8 @@ function computeBank(bank, inputs){
     const pf = slab.fee * (1 + bank.pf.gstPct/100);
     const reasons = [];
     if(!noCibil && cibil < bank.minCibil) reasons.push(`CIBIL below ${bank.minCibil}`);
-    if(income < bank.minIncome) reasons.push(`Income below ${inr(bank.minIncome)}/mo`);
+    const minIncomeReq = Math.max(bank.minIncome||0, POLICY_MIN_INCOME);
+    if(income < minIncomeReq) reasons.push(`Income below ${inr(minIncomeReq)}/mo`);
     if(fin.loanAmount<=0) reasons.push(fin.method==='multiplier' ? `Income-based eligibility (${fin.multiplier}× annual income) computes to zero or negative room for a new loan` : `Existing EMI already consumes the ${fin.foirCap}% FOIR limit — no room for a new loan`);
     return {
       eligible: reasons.length===0, reasons, roi, ltvPct, tenure, tenureClipped, tenureExceedsMax,
@@ -684,14 +762,39 @@ function computeBank(bank, inputs){
 
   const reasons = [];
   if(!usingNewToCreditRate && !noCibil && cibil < bank.minCibil) reasons.push(`CIBIL below ${bank.minCibil}`);
-  if(income < bank.minIncome) reasons.push(`Income below ${inr(bank.minIncome)}/mo`);
+  const minIncomeReq = Math.max(bank.minIncome||0, POLICY_MIN_INCOME);
+  if(income < minIncomeReq) reasons.push(`Income below ${inr(minIncomeReq)}/mo`);
   if(fin.loanAmount<=0) reasons.push(fin.method==='multiplier' ? `Income-based eligibility (${fin.multiplier}× annual income) computes to zero or negative room for a new loan` : `Existing EMI already consumes the ${fin.foirCap}% FOIR limit — no room for a new loan`);
+  // Policy: HDB Bank only accepts self-owned residence for commercial vehicle cases.
+  if(bank.id==='b7' && inputs.registrationType==='commercial' && inputs.residenceType==='rented'){
+    reasons.push('HDB Bank commercial loans require self-owned residence — rented residence cases are not eligible here');
+  }
 
   return {
     eligible: reasons.length===0, reasons, roi, ltvPct, tenure, tenureClipped, tenureExceedsMax,
     ltvLoanAmount: fin.ltvLoanAmount, loanAmount: fin.loanAmount, incomeCapped: fin.incomeCapped, capBound: fin.capBound, publishedCap: fin.publishedCap, overrideApplied: fin.overrideApplied, overrideInsufficient: fin.overrideInsufficient, downPayment: fin.downPayment,
     emi: fin.emi, totalPayment: fin.totalPayment, totalInterest: fin.totalInterest, pf, foir: fin.foir, method: fin.method, dscr: fin.dscr, multiplier: fin.multiplier, foirCap: fin.foirCap, note: bank.otherChargesNote, pfUnavailable: bank.pfUnavailable
   };
+}
+
+function getDocumentsRequired(bank, registrationType, residenceType, incomeProofAvailable){
+  const docs = ['Aadhaar Card', 'PAN Card'];
+  if(registrationType === 'commercial'){
+    docs.push('Driving Licence (mandatory)');
+    docs.push('1-Year Bank Statement');
+  } else {
+    docs.push('1-Year Bank Statement');
+    docs.push(incomeProofAvailable ? 'Income Proof' : 'Alternate income assessment (no income proof — bank/ABB/GST-based, per lender policy)');
+  }
+  if(residenceType === 'rented'){
+    docs.push('Rent Agreement');
+    if(registrationType === 'commercial') docs.push('Guarantor');
+    docs.push('Permanent Address Electricity Bill');
+  } else {
+    docs.push('Electricity Bill (residence ownership proof)');
+  }
+  if(registrationType === 'personal') docs.push('Car Quotation (mandatory for every case)');
+  return docs;
 }
 
 function foirStatus(foir){
@@ -711,15 +814,29 @@ function render(){
   const rateType = state.rateType;
   const gcli = state.gcli;
   const noCibil = document.getElementById('noCibil').checked;
+  const registrationType = state.registrationType;
+  const residenceType = state.residenceType;
+  const incomeProofAvailable = document.getElementById('incomeProofAvailable').checked;
 
   document.getElementById('lblPrice').textContent = inr(carPrice);
   document.getElementById('lblIncome').textContent = inr(income) + '/mo';
   document.getElementById('lblExistingEmi').textContent = inr(existingEmi) + '/mo';
   document.getElementById('cibil').disabled = noCibil;
   document.getElementById('cibil').style.opacity = noCibil ? 0.35 : 1;
+  document.getElementById('incomeProofField').style.display = registrationType==='personal' ? 'flex' : 'none';
 
-  const inputs = {carPrice, cibil, employment, income, existingEmi, tenureReq, rateType, gcli, noCibil, downPaymentOverride};
-  const results = BANK_RULES.map(b=>({bank:b, res:computeBank(b, inputs)}));
+  const inputs = {carPrice, cibil, employment, income, existingEmi, tenureReq, rateType, gcli, noCibil, downPaymentOverride, registrationType, residenceType, incomeProofAvailable};
+
+  // POLICY: registration type controls which banks are even shown.
+  // Commercial: only banks whose vehicleTypes include 'commercial' (per policy: TATA/AU/HDB only,
+  // PSU banks explicitly excluded — this is already true since no PSU bank is tagged commercial).
+  // Personal: CIBIL 650–699 is restricted to AU Bank / HDB / ESAF only; 700+ shows all personal banks.
+  let pool = BANK_RULES.filter(b => b.vehicleTypes.includes(registrationType));
+  if(registrationType === 'personal' && !noCibil && cibil >= 650 && cibil <= 699){
+    pool = pool.filter(b => ['b7','b10','b11'].includes(b.id)); // HDB, AU Bank, ESAF Bank
+  }
+
+  const results = pool.map(b=>({bank:b, res:computeBank(b, inputs)}));
 
   const eligibleResults = results.filter(r=>r.res.eligible);
   let bestEmiId = null, bestRoiId = null, bestLtvId = null;
@@ -731,6 +848,16 @@ function render(){
 
   // badges
   const strip = document.getElementById('badgeStrip');
+  const preferredProfile = registrationType==='personal' && !noCibil && cibil >= 750 && income >= 50000;
+  let bannerHtml = '';
+  if(registrationType==='personal' && !incomeProofAvailable){
+    bannerHtml += `<div class="policy-banner warn">Non-Income-Proof case — indicative ROI typically 9.50%–12%, subject to lender policy and overall profile. Figures below still use each bank's income-proof rate card as a reference point.</div>`;
+  }
+  if(preferredProfile){
+    bannerHtml += `<div class="policy-banner good">⭐ Preferred Profile (CIBIL 750+, Income ₹50,000+) — customer may qualify for promotional ROI as low as 7.75%, subject to the respective bank's approval and policy.</div>`;
+  }
+  document.getElementById('policyBanners').innerHTML = bannerHtml;
+
   if(eligibleResults.length){
     const emiWin = results.find(r=>r.bank.id===bestEmiId);
     const roiWin = results.find(r=>r.bank.id===bestRoiId);
@@ -761,6 +888,10 @@ function render(){
         ${bank.topNote?`<div class="tenure-warn" style="color:var(--amber);background:rgba(245,166,35,0.12);border-color:rgba(245,166,35,0.4);">${bank.topNote}</div>`:''}
         <div style="font-size:12.5px;color:var(--muted);line-height:1.6;">
           ${res.reasons.map(r=>'• '+r).join('<br>')}
+        </div>
+        <div class="docs-block">
+          <div class="docs-lbl">Documents Required</div>
+          <ul class="docs-list">${getDocumentsRequired(bank, registrationType, residenceType, incomeProofAvailable).map(d=>`<li>${d}</li>`).join('')}</ul>
         </div>`;
     } else {
       bodyHtml = `
@@ -798,6 +929,10 @@ function render(){
         ${(!res.tenureExceedsMax && res.tenureClipped)?`<div class="edit-note">* adjusted to bank tenure limit (${bank.tenureMin}–${bank.tenureMax} mo)</div>`:''}
         ${res.note?`<div class="edit-note">${bank.type==='baroda'?'Preclosure: ':''}${res.note}</div>`:''}
         ${res.concessionNote?`<div class="edit-note">${res.concessionNote}</div>`:''}
+        <div class="docs-block">
+          <div class="docs-lbl">Documents Required</div>
+          <ul class="docs-list">${getDocumentsRequired(bank, registrationType, residenceType, incomeProofAvailable).map(d=>`<li>${d}</li>`).join('')}</ul>
+        </div>
       `;
     }
 
@@ -975,6 +1110,23 @@ document.querySelectorAll('#rateTypeSeg button').forEach(btn=>{
   });
 });
 document.getElementById('noCibil').addEventListener('change', render);
+document.querySelectorAll('#regTypeSeg button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#regTypeSeg button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    state.registrationType = btn.dataset.val;
+    render();
+  });
+});
+document.querySelectorAll('#residenceSeg button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#residenceSeg button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    state.residenceType = btn.dataset.val;
+    render();
+  });
+});
+document.getElementById('incomeProofAvailable').addEventListener('change', render);
 
 render();
 </script>

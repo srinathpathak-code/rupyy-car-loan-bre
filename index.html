@@ -31,6 +31,7 @@
     --b9:#54b948; /* Tata Capital */
     --b10:#f5821f; /* AU Bank */
     --b11:#00a99d; /* ESAF Bank */
+    --b12:#8e44ad; /* Indian Overseas Bank */
     --radius:14px;
   }
   *{box-sizing:border-box;}
@@ -319,7 +320,7 @@
 
 <footer>
   <b>How this BRE works:</b> Loanable Amount is the <b>lower of two limits</b>: (a) On-Road Price × LTV%, and (b) an income-based affordability cap derived from Existing Monthly EMI — the bank works out the maximum new EMI that keeps (Existing EMI + New EMI) ÷ Income within its Max FOIR%, then reverse-calculates the loan amount that EMI can support at that bank's ROI and tenure. Raising Existing Monthly EMI therefore <b>reduces the Loanable Amount</b> (shown with an amber note when this cap kicks in) rather than just flagging FOIR after the fact. EMI itself is reducing-balance: EMI = P·r·(1+r)ⁿ / ((1+r)ⁿ−1). Processing Fee (PF) = Loanable Amount × PF%, clamped between each bank's min/max PF (or a flat slab fee for Baroda-style banks). A bank shows Not Eligible only when Existing EMI alone already exceeds its Max FOIR% budget, leaving zero room for any new loan.<br><br>
-  <b>Bank of Baroda</b> uses its real published card (W.E.F 12.06.2026), Regular Auto Loan segment: 90% max funding, CIBIL-slab ROI by Fixed/Floating &amp; With/Without GCLI, flat processing fee by loan slab (+18% GST), min tenure 37 mo. Not modeled: Govt/Defence/Company customer categories, the 96-month EV tenure extension (needs a vehicle-type input), and the 0.15–0.50% ROI concessions (EV / existing home loan / 50% collateral) — say the word if you want any of these added. Monthly Income is used as a stand-in for GMI on the "-1" no-score rows.<br><br>
+  <b>Bank of Baroda</b> uses its real published card (W.E.F 05.12.2026), Regular Auto Loan segment: 90% max funding, CIBIL-slab ROI by Fixed/Floating &amp; With/Without GCLI, flat processing fee by loan slab (+18% GST), min tenure 37 mo. Not modeled: Govt/Defence/Company customer categories, the 96-month EV tenure extension (needs a vehicle-type input), and the 0.15–0.50% ROI concessions (EV / existing home loan / 50% collateral) — say the word if you want any of these added. Monthly Income is used as a stand-in for GMI on the "-1" no-score rows.<br><br>
   <b>Underwriting policy update:</b> Salaried eligibility now uses Max FOIR 70% (a bank shows its own published figure instead where one exists — HDB's Salaried Program states 60%). Self-Employed eligibility no longer uses FOIR at all — it's capped at a multiple of annual Gross Monthly Income: 4× if DSCR &gt; 1, 2.5× if DSCR ≤ 1, where DSCR = Income ÷ Existing Monthly EMI. Each card shows which method applied and the resulting cap.<br><br>
   <b>Minimum CIBIL floors:</b> Bank of Baroda rejects below 726 (their Regular Auto Loan grid has no real-score tier below that — only their no-history/NTC path is priced lower). ICICI, HDFC and Bank of India reject below 675. New-to-credit customers (checkbox) bypass these floors where a bank publishes a separate no-history rate.<br><br>
   <b>Registration Type policy (new):</b> <b>Personal</b> use — CIBIL 700+ shows all 11 lenders; CIBIL 650–699 is restricted to AU Bank, HDB Bank and ESAF Bank only, per policy. <b>Commercial</b> use shows only TATA Capital, AU Bank and HDB Bank — every PSU bank and every other private bank is excluded outright, regardless of CIBIL or income, per policy. Both registration types enforce a company-wide minimum income of ₹30,000/month, overriding any lower figure an individual bank might otherwise publish. HDB additionally requires self-owned residence for commercial cases — rented is rejected outright for HDB commercial only. AU Bank and ESAF Bank have no real rate card on file; every number shown for them is a flagged placeholder pending their actual policy documents.<br><br>
@@ -348,12 +349,12 @@ const BANK_RULES = [
     minCibilRegular:726,
     rates:{
       fixed:{
-        withGcli:[ {cibilMin:771,rate:8.50}, {cibilMin:751,rate:8.60}, {cibilMin:726,rate:8.80}, {seg:'gmiAbove40',rate:8.60}, {seg:'gmiBelow40',rate:9.05} ],
-        withoutGcli:[ {cibilMin:771,rate:8.50}, {cibilMin:751,rate:8.65}, {cibilMin:726,rate:8.85}, {seg:'gmiAbove40',rate:8.65}, {seg:'gmiBelow40',rate:9.10} ]
+        withGcli:[ {cibilMin:771,rate:8.70}, {cibilMin:751,rate:8.80}, {cibilMin:726,rate:9.00}, {seg:'gmiAbove40',rate:8.80}, {seg:'gmiBelow40',rate:9.25} ],
+        withoutGcli:[ {cibilMin:771,rate:8.70}, {cibilMin:751,rate:8.85}, {cibilMin:726,rate:9.05}, {seg:'gmiAbove40',rate:8.85}, {seg:'gmiBelow40',rate:9.30} ]
       },
       floating:{
-        withGcli:[ {cibilMin:771,rate:8.40}, {cibilMin:751,rate:8.40}, {cibilMin:726,rate:8.40}, {seg:'gmiAbove40',rate:8.40}, {seg:'gmiBelow40',rate:8.75} ],
-        withoutGcli:[ {cibilMin:771,rate:8.40}, {cibilMin:751,rate:8.40}, {cibilMin:726,rate:8.40}, {seg:'gmiAbove40',rate:8.40}, {seg:'gmiBelow40',rate:8.80} ]
+        withGcli:[ {cibilMin:771,rate:8.35}, {cibilMin:751,rate:8.40}, {cibilMin:726,rate:8.75}, {seg:'gmiAbove40',rate:8.95}, {seg:'gmiBelow40',rate:9.50} ],
+        withoutGcli:[ {cibilMin:771,rate:8.40}, {cibilMin:751,rate:8.45}, {cibilMin:726,rate:8.80}, {seg:'gmiAbove40',rate:9.00}, {seg:'gmiBelow40',rate:9.55} ]
       }
     },
     pf:{ slabs:[ {maxLoan:1000000,fee:1500}, {maxLoan:Infinity,fee:2000} ], gstPct:GST_PCT },
@@ -361,7 +362,7 @@ const BANK_RULES = [
       fixed:'Preclosure 2%+GST if closed within 2 yrs of disbursement; part-payment ≥ ₹40,000 within 2 yrs also attracts 2%+GST.',
       floating:'NIL part-payment charges, NIL preclosure charges for individuals.'
     },
-    concessionNote:'Concessions available (not auto-applied): −0.15% EV, −0.25% existing home loan, −0.50% with 50% collateral — subject to the floor of 8.50% Fixed; this BRE applies a company-wide minimum ROI of 8.40%.'
+    concessionNote:'Concessions available (not auto-applied): −0.15% EV, −0.25% existing home loan, −0.50% with 50% collateral — subject to the bank\'s minimum ROI of 8.35% Floating / 8.70% Fixed; this BRE applies a company-wide minimum ROI of 8.40%.'
   },
   {
     id:'b2', name:'ICICI Bank', accent:'var(--b2)', type:'grid', category:'private', vehicleTypes:['personal'],
@@ -490,20 +491,19 @@ const BANK_RULES = [
   {
     id:'b6', name:'Bank of India', accent:'var(--b6)', category:'psu', vehicleTypes:['personal'],
     minCibil:675, minIncome:0, tenureMin:12, tenureMax:84,
-    // Salaried: personal CIBIL score grid. Self-Employed: Bureau Rank (CMR/Equifax) grid,
-    // approximated against CIBIL score since there's no separate bureau-rank input.
+    // Updated BoI flyer (effective 04.12.2026): one CIBIL-score grid for all customers (no salaried / self-employed split).
     roi:{
-      salaried:[ {cibilMin:800,rate:8.40}, {cibilMin:760,rate:8.40}, {cibilMin:725,rate:8.50}, {cibilMin:700,rate:8.80}, {cibilMin:0,rate:10.00} ],
-      self_employed:[ {cibilMin:750,rate:8.40}, {cibilMin:700,rate:8.40}, {cibilMin:0,rate:9.25} ]
+      salaried:[ {cibilMin:840,rate:8.35}, {cibilMin:825,rate:8.35}, {cibilMin:800,rate:8.35}, {cibilMin:760,rate:8.80}, {cibilMin:725,rate:9.25}, {cibilMin:700,rate:9.55}, {cibilMin:0,rate:10.75} ],
+      self_employed:[ {cibilMin:840,rate:8.35}, {cibilMin:825,rate:8.35}, {cibilMin:800,rate:8.35}, {cibilMin:760,rate:8.80}, {cibilMin:725,rate:9.25}, {cibilMin:700,rate:9.55}, {cibilMin:0,rate:10.75} ]
     },
-    newToCreditRate:8.40,
+    newToCreditRate:9.05,
     ltv:{
       salaried:[ {cibilMin:0,pct:90} ],
       self_employed:[ {cibilMin:0,pct:90} ]
     },
     // Processing Fee was not stated anywhere in the policy document provided
     pf:{ pct:0, min:0, max:0 }, pfUnavailable:true,
-    otherChargesNote:'Source: BoI ROI flyer + policy doc. Salaried uses the published CIBIL-score grid; Self-Employed uses the Bureau Rank (CMR/Equifax) grid mapped onto CIBIL score as an approximation, since there\'s no separate bureau-rank input. Processing Fee was not stated anywhere — showing ₹0 until confirmed. Used-vehicle LTV is 70% (not modelled — no new/used input).'
+    otherChargesNote:'Source: BoI Vehicle Loan flyer effective 04.12.2026 (RBLR 8.85%) — one CIBIL-score grid for all customers; -1/0 (no history) = 9.05%. Processing Fee was not stated anywhere — showing ₹0 until confirmed. Used-vehicle LTV is 70% (not modelled — no new/used input).'
   },
   {
     id:'b7', name:'HDB Bank', accent:'var(--b7)', category:'nbfc', vehicleTypes:['personal','commercial'],
@@ -527,21 +527,22 @@ const BANK_RULES = [
   {
     id:'b8', name:'UCO Bank', accent:'var(--b8)', category:'psu', vehicleTypes:['personal'],
     // Policy override: hard minimum CIBIL of 700 for UCO Bank — their own real card goes lower
-    // (650-699 at 9.05%), but that tier is disabled here per internal policy.
+    // (650-699 at 9.80%), but that tier is disabled here per internal policy.
     minCibil:700, minIncome:0, tenureMin:12, tenureMax:84,
     // "Other than Category A/B" rates used throughout — no input captures the A/B category distinction
     roi:{
-      salaried:[ {cibilMin:825,rate:8.40}, {cibilMin:800,rate:8.40}, {cibilMin:750,rate:8.40}, {cibilMin:726,rate:8.40}, {cibilMin:700,rate:8.50} ],
-      self_employed:[ {cibilMin:825,rate:8.40}, {cibilMin:800,rate:8.40}, {cibilMin:750,rate:8.40}, {cibilMin:726,rate:8.40}, {cibilMin:700,rate:8.50} ]
+      salaried:[ {cibilMin:825,rate:8.20}, {cibilMin:800,rate:8.40}, {cibilMin:750,rate:8.50}, {cibilMin:726,rate:8.95}, {cibilMin:700,rate:9.25} ],
+      self_employed:[ {cibilMin:825,rate:8.20}, {cibilMin:800,rate:8.40}, {cibilMin:750,rate:8.50}, {cibilMin:726,rate:8.95}, {cibilMin:700,rate:9.25} ]
     },
-    newToCreditRate:8.50,
+    newToCreditRate:9.25,
     // LTV/Tenure/PF not published in this ROI-only sheet — flagged placeholders
     ltv:{
       salaried:[ {cibilMin:0,pct:85} ],
       self_employed:[ {cibilMin:0,pct:85} ]
     },
-    pf:{ pct:0, min:0, max:0 }, pfUnavailable:true,
-    otherChargesNote:'Source (UCO Bank "Other Than Electric Vehicle" rate sheet): ROI grid is real (UCO Float + Spread − Strategic Discount), using the "Other than Category A/B" row throughout since there\'s no input for that categorisation. LTV, tenure limits and Processing Fee were not in this sheet — 85% LTV shown is an unconfirmed placeholder, PF is ₹0 pending confirmation. Policy sets a hard 700 minimum CIBIL here — UCO\'s own card actually goes down to 650 (9.05%), but that tier is disabled per internal policy. A separate EV rate table exists but isn\'t used here (no vehicle-type input).'
+    // Updated UCO card (05.12.2026): Processing Charges NIL, Documentation Charges NIL
+    pf:{ pct:0, min:0, max:0 },
+    otherChargesNote:'Source (UCO Bank rate card effective 05.12.2026, New Car column): ROI grid is real (UCO Float + Spread − Strategic Discount), using the "Other than Category A/B" row throughout since there\'s no input for that categorisation. LTV and tenure limits are not on the card — 85% LTV shown is an unconfirmed placeholder. Processing and documentation charges are NIL per the card. Policy sets a hard 700 minimum CIBIL here — UCO\'s own card goes lower (650–699 at 9.80%; 600–649 at 10.75% for UCO salary-account holders only), but those tiers are disabled per internal policy. Rates shown are the "Others" category (Category A/B govt-PSU rates are lower and not modelled). The EV column is not used (no vehicle-type input).'
   },
   {
     id:'b9', name:'Tata Capital', accent:'var(--b9)', category:'nbfc', vehicleTypes:['personal','commercial'],
@@ -565,6 +566,24 @@ const BANK_RULES = [
     },
     pf:{ pct:0, min:0, max:0 }, pfUnavailable:true,
     otherChargesNote:'Source (Tata Capital "Ready Reckoner — Passenger Vehicles"): modelling Product 1 "Premium Car Loan" — TCL has 8 distinct products (Wheelocity, Pre-Approved, Sahaj, Sampark, Balloon, Demo Funding, plus commercial/taxi Sarathi products) with different LTV/tenure/caps, not modelled here. Max loan ₹50L, capped at ₹10L for new-to-credit customers. CIBIL≥700: 13.00% (set to mirror HDB Bank\'s rate). CIBIL 650–699: 14.00%. CIBIL 600–649: 15.50%. Below 600: not eligible. This tiering is an internal policy override, not TCL\'s own published grid — TCL\'s actual document states only a flat "700 & -1" minimum with no rate figures at all. Processing Fee remains unpublished.'
+  },
+  {
+    id:'b12', name:'Indian Overseas Bank', accent:'var(--b12)', category:'psu', vehicleTypes:['personal'],
+    // Source: IOB four-wheeler CIC-based pricing (individual, NON-electric vehicle). RLLR 8.85 + spread.
+    minCibil:680, minIncome:0, tenureMin:12, tenureMax:84,
+    roi:{
+      salaried:[ {cibilMin:800,rate:8.35}, {cibilMin:775,rate:8.40}, {cibilMin:750,rate:8.45}, {cibilMin:725,rate:8.50}, {cibilMin:700,rate:8.60}, {cibilMin:680,rate:9.35} ],
+      self_employed:[ {cibilMin:800,rate:8.35}, {cibilMin:775,rate:8.40}, {cibilMin:750,rate:8.45}, {cibilMin:725,rate:8.50}, {cibilMin:700,rate:8.60}, {cibilMin:680,rate:9.35} ]
+    },
+    // Card groups "CIC-4 (725 to 749) & NTC" in one row, so no-history customers get the 8.50% row.
+    newToCreditRate:8.50,
+    // LTV / tenure / PF not legible on the photo — flagged placeholders
+    ltv:{
+      salaried:[ {cibilMin:0,pct:85} ],
+      self_employed:[ {cibilMin:0,pct:85} ]
+    },
+    pf:{ pct:0, min:0, max:0 }, pfUnavailable:true,
+    otherChargesNote:'Source: IOB Vehicle Loan sheet (four-wheeler, CIC-based pricing, Individual, Non-Electric): CIC-1 ≥800 8.35% · CIC-2 775–799 8.40% · CIC-3 750–774 8.45% · CIC-4 725–749 & NTC 8.50% · CIC-5 700–724 8.60% · CIC-6 680–699 9.35%. The EV column and non-individual rates are not used. LTV (85%) and tenure (84 mo) are unconfirmed placeholders and Processing Fee was not legible on the photo — shown as Not Available. Note: internal policy limits CIBIL 650–699 to AU / HDB / ESAF only, so IOB appears from 700+.'
   },
   {
     id:'b10', name:'AU Bank', accent:'var(--b10)', category:'private', vehicleTypes:['personal','commercial'],
@@ -638,6 +657,8 @@ const SALARIED_MAX_FOIR_PCT = 70;
 const POLICY_MIN_INCOME = 30000;
 // Company-wide minimum ROI — no bank's rate is ever shown below this, whatever its own card says.
 const MIN_ROI_FLOOR = 8.40;
+// Customer-facing range: ROI and EMI are quoted from the base rate up to base + this buffer.
+const ROI_RANGE_BUFFER = 0.5;
 const SELF_EMPLOYED_MULTIPLIER_DSCR_GT1 = 4;
 const SELF_EMPLOYED_MULTIPLIER_DSCR_LTE1 = 2.5;
 
@@ -696,6 +717,13 @@ function getGridRow(bank, {employment, cibil, loanAmount, tenure}){
 }
 
 function computeBank(bank, inputs){
+  const r = computeBankCore(bank, inputs);
+  r.roiMax = r.roi + ROI_RANGE_BUFFER;
+  r.emiMax = (r.loanAmount>0 && r.tenure>0) ? amortize(r.loanAmount, r.roiMax, r.tenure).emi : r.emi;
+  return r;
+}
+
+function computeBankCore(bank, inputs){
   const {carPrice, cibil, employment, income, tenureReq, rateType, gcli, noCibil, existingEmi, downPaymentOverride} = inputs;
 
   if(bank.type === 'baroda'){
@@ -865,8 +893,8 @@ function render(){
     const roiWin = results.find(r=>r.bank.id===bestRoiId);
     const ltvWin = results.find(r=>r.bank.id===bestLtvId);
     strip.innerHTML = `
-      <div class="badge"><div class="lbl">Lowest EMI</div><div class="v mono" style="color:${emiWin.bank.accent}">${inr(emiWin.res.emi)}/mo</div><div class="who">${emiWin.bank.name}</div></div>
-      <div class="badge"><div class="lbl">Lowest ROI</div><div class="v mono" style="color:${roiWin.bank.accent}">${roiWin.res.roi.toFixed(2)}%</div><div class="who">${roiWin.bank.name}</div></div>
+      <div class="badge"><div class="lbl">Lowest EMI</div><div class="v mono" style="color:${emiWin.bank.accent}">${inr(emiWin.res.emi)}–${inr(emiWin.res.emiMax)}/mo</div><div class="who">${emiWin.bank.name}</div></div>
+      <div class="badge"><div class="lbl">Lowest ROI</div><div class="v mono" style="color:${roiWin.bank.accent}">${roiWin.res.roi.toFixed(2)}%–${roiWin.res.roiMax.toFixed(2)}%</div><div class="who">${roiWin.bank.name}</div></div>
       <div class="badge"><div class="lbl">Highest LTV</div><div class="v mono" style="color:${ltvWin.bank.accent}">${ltvWin.res.ltvPct}%</div><div class="who">${ltvWin.bank.name}</div></div>
     `;
   } else {
@@ -910,19 +938,20 @@ function render(){
         </div>
         <div class="emi-block">
           <div class="lbl">Monthly EMI</div>
-          <div class="v">${inr(res.emi)}<small>/mo</small></div>
+          <div class="v" style="font-size:0.66em;white-space:nowrap;">${inr(res.emi)} – ${inr(res.emiMax)}<small>/mo</small></div>
+          <div class="edit-note">EMI at ROI ${res.roi.toFixed(2)}% – ${res.roiMax.toFixed(2)}%</div>
         </div>
         <div class="dp-block">
           <div class="lbl">Down Payment Requirement</div>
           <div class="v">${inr(res.downPayment)}</div>
         </div>
         <div class="rows">
-          <div class="r"><div class="l">ROI</div><div class="v">${res.roi.toFixed(2)}%</div></div>
+          <div class="r"><div class="l">ROI (range)</div><div class="v">${res.roi.toFixed(2)}% – ${res.roiMax.toFixed(2)}%</div></div>
           <div class="r"><div class="l">Tenure</div><div class="v">${res.tenure} mo${res.tenureClipped?' *':''}</div></div>
           <div class="r"><div class="l">LTV</div><div class="v">${res.ltvPct}%</div></div>
           <div class="r"><div class="l">Processing Fee</div><div class="v">${res.pfUnavailable?'Not Available':inr(res.pf)}</div></div>
-          <div class="r"><div class="l">Total Interest</div><div class="v">${inr(res.totalInterest)}</div></div>
-          <div class="r"><div class="l">Total Payable</div><div class="v">${inr(res.totalPayment)}</div></div>
+          <div class="r"><div class="l">Total Interest (at base ROI)</div><div class="v">${inr(res.totalInterest)}</div></div>
+          <div class="r"><div class="l">Total Payable (at base ROI)</div><div class="v">${inr(res.totalPayment)}</div></div>
           <div class="r"><div class="l">Existing EMI</div><div class="v">${inr(existingEmi)}</div></div>
         </div>
         ${employment==='self_employed'

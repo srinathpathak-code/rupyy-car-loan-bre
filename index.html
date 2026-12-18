@@ -323,7 +323,7 @@
   <b>Underwriting policy update:</b> Salaried eligibility now uses Max FOIR 70% (a bank shows its own published figure instead where one exists — HDB's Salaried Program states 60%). Self-Employed eligibility no longer uses FOIR at all — it's capped at a multiple of annual Gross Monthly Income: 4× if DSCR &gt; 1, 2.5× if DSCR ≤ 1, where DSCR = Income ÷ Existing Monthly EMI. Each card shows which method applied and the resulting cap.<br><br>
   <b>Minimum CIBIL floors:</b> Bank of Baroda rejects below 726 (their Regular Auto Loan grid has no real-score tier below that — only their no-history/NTC path is priced lower). ICICI, HDFC and Bank of India reject below 675. New-to-credit customers (checkbox) bypass these floors where a bank publishes a separate no-history rate.<br><br>
   <b>Registration Type policy (new):</b> <b>Personal</b> use — CIBIL 700+ shows all 11 lenders; CIBIL 650–699 is restricted to AU Bank, HDB Bank and ESAF Bank only, per policy. <b>Commercial</b> use shows only TATA Capital, AU Bank and HDB Bank — every PSU bank and every other private bank is excluded outright, regardless of CIBIL or income, per policy. Both registration types enforce a company-wide minimum income of ₹30,000/month, overriding any lower figure an individual bank might otherwise publish. HDB additionally requires self-owned residence for commercial cases — rented is rejected outright for HDB commercial only. AU Bank and ESAF Bank have no real rate card on file; every number shown for them is a flagged placeholder pending their actual policy documents.<br><br>
-  <b>Documents Required</b> (shown per card) follows Residence Type (Self-Owned → Electricity Bill; Rented → Rent Agreement + Permanent Address Electricity Bill, plus a Guarantor for commercial cases) and, for Personal use, whether Income Proof is available (unticking it swaps "Income Proof" for a note on alternate/bank-statement-based assessment and shows a non-income-proof indicative ROI range of 9.50–12% at the top of the page). A <b>Preferred Profile</b> banner appears for CIBIL 750+ with income ₹50,000+, noting that promotional ROI as low as 7.80% may be available subject to the individual bank's own approval — it's informational only and doesn't override any bank's actual computed rate.
+  <b>Documents Required</b> (shown per card) follows Residence Type (Self-Owned → Electricity Bill; Rented → Rent Agreement + Permanent Address Electricity Bill, plus a Guarantor for commercial cases) and, for Personal use, whether Income Proof is available (unticking it swaps "Income Proof" for a note on alternate/bank-statement-based assessment and shows a non-income-proof indicative ROI range of 9.50–12% at the top of the page). A <b>Preferred Profile</b> banner appears for CIBIL 750+ with income ₹50,000+, noting that promotional ROI as low as 8.40% may be available subject to the individual bank's own approval — it's informational only and doesn't override any bank's actual computed rate.
 </footer>
 
 <script>
@@ -352,8 +352,8 @@ const BANK_RULES = [
         withoutGcli:[ {cibilMin:771,rate:8.50}, {cibilMin:751,rate:8.65}, {cibilMin:726,rate:8.85}, {seg:'gmiAbove40',rate:8.65}, {seg:'gmiBelow40',rate:9.10} ]
       },
       floating:{
-        withGcli:[ {cibilMin:771,rate:7.80}, {cibilMin:751,rate:7.80}, {cibilMin:726,rate:8.00}, {seg:'gmiAbove40',rate:8.20}, {seg:'gmiBelow40',rate:8.75} ],
-        withoutGcli:[ {cibilMin:771,rate:7.80}, {cibilMin:751,rate:7.80}, {cibilMin:726,rate:8.05}, {seg:'gmiAbove40',rate:8.25}, {seg:'gmiBelow40',rate:8.80} ]
+        withGcli:[ {cibilMin:771,rate:8.40}, {cibilMin:751,rate:8.40}, {cibilMin:726,rate:8.40}, {seg:'gmiAbove40',rate:8.40}, {seg:'gmiBelow40',rate:8.75} ],
+        withoutGcli:[ {cibilMin:771,rate:8.40}, {cibilMin:751,rate:8.40}, {cibilMin:726,rate:8.40}, {seg:'gmiAbove40',rate:8.40}, {seg:'gmiBelow40',rate:8.80} ]
       }
     },
     pf:{ slabs:[ {maxLoan:1000000,fee:1500}, {maxLoan:Infinity,fee:2000} ], gstPct:GST_PCT },
@@ -361,7 +361,7 @@ const BANK_RULES = [
       fixed:'Preclosure 2%+GST if closed within 2 yrs of disbursement; part-payment ≥ ₹40,000 within 2 yrs also attracts 2%+GST.',
       floating:'NIL part-payment charges, NIL preclosure charges for individuals.'
     },
-    concessionNote:'Concessions available (not auto-applied): −0.15% EV, −0.25% existing home loan, −0.50% with 50% collateral — subject to the floor of 8.50% Fixed; this BRE applies a company-wide minimum ROI of 7.80%.'
+    concessionNote:'Concessions available (not auto-applied): −0.15% EV, −0.25% existing home loan, −0.50% with 50% collateral — subject to the floor of 8.50% Fixed; this BRE applies a company-wide minimum ROI of 8.40%.'
   },
   {
     id:'b2', name:'ICICI Bank', accent:'var(--b2)', type:'grid', category:'private', vehicleTypes:['personal'],
@@ -474,10 +474,10 @@ const BANK_RULES = [
     minCibil:720, minIncome:0, tenureMin:12, tenureMax:84,
     // Federal's document doesn't mention -1/0/NTC separately — using their one published rate
     // rather than rejecting new-to-credit customers outright. Confirm with Federal Bank.
-    newToCreditRate:8.00,
+    newToCreditRate:8.40,
     roi:{
-      salaried:[ {cibilMin:0,rate:8.00} ],
-      self_employed:[ {cibilMin:0,rate:8.00} ]
+      salaried:[ {cibilMin:0,rate:8.40} ],
+      self_employed:[ {cibilMin:0,rate:8.40} ]
     },
     ltv:{
       salaried:[ {cibilMin:750,pct:100}, {cibilMin:0,pct:85} ],
@@ -493,10 +493,10 @@ const BANK_RULES = [
     // Salaried: personal CIBIL score grid. Self-Employed: Bureau Rank (CMR/Equifax) grid,
     // approximated against CIBIL score since there's no separate bureau-rank input.
     roi:{
-      salaried:[ {cibilMin:800,rate:7.80}, {cibilMin:760,rate:8.05}, {cibilMin:725,rate:8.50}, {cibilMin:700,rate:8.80}, {cibilMin:0,rate:10.00} ],
-      self_employed:[ {cibilMin:750,rate:7.80}, {cibilMin:700,rate:8.20}, {cibilMin:0,rate:9.25} ]
+      salaried:[ {cibilMin:800,rate:8.40}, {cibilMin:760,rate:8.40}, {cibilMin:725,rate:8.50}, {cibilMin:700,rate:8.80}, {cibilMin:0,rate:10.00} ],
+      self_employed:[ {cibilMin:750,rate:8.40}, {cibilMin:700,rate:8.40}, {cibilMin:0,rate:9.25} ]
     },
-    newToCreditRate:8.30,
+    newToCreditRate:8.40,
     ltv:{
       salaried:[ {cibilMin:0,pct:90} ],
       self_employed:[ {cibilMin:0,pct:90} ]
@@ -531,8 +531,8 @@ const BANK_RULES = [
     minCibil:700, minIncome:0, tenureMin:12, tenureMax:84,
     // "Other than Category A/B" rates used throughout — no input captures the A/B category distinction
     roi:{
-      salaried:[ {cibilMin:825,rate:7.80}, {cibilMin:800,rate:7.80}, {cibilMin:750,rate:7.80}, {cibilMin:726,rate:8.20}, {cibilMin:700,rate:8.50} ],
-      self_employed:[ {cibilMin:825,rate:7.80}, {cibilMin:800,rate:7.80}, {cibilMin:750,rate:7.80}, {cibilMin:726,rate:8.20}, {cibilMin:700,rate:8.50} ]
+      salaried:[ {cibilMin:825,rate:8.40}, {cibilMin:800,rate:8.40}, {cibilMin:750,rate:8.40}, {cibilMin:726,rate:8.40}, {cibilMin:700,rate:8.50} ],
+      self_employed:[ {cibilMin:825,rate:8.40}, {cibilMin:800,rate:8.40}, {cibilMin:750,rate:8.40}, {cibilMin:726,rate:8.40}, {cibilMin:700,rate:8.50} ]
     },
     newToCreditRate:8.50,
     // LTV/Tenure/PF not published in this ROI-only sheet — flagged placeholders
@@ -637,7 +637,7 @@ const SALARIED_MAX_FOIR_PCT = 70;
 // publishes, for both Personal and Commercial registration types.
 const POLICY_MIN_INCOME = 30000;
 // Company-wide minimum ROI — no bank's rate is ever shown below this, whatever its own card says.
-const MIN_ROI_FLOOR = 7.80;
+const MIN_ROI_FLOOR = 8.40;
 const SELF_EMPLOYED_MULTIPLIER_DSCR_GT1 = 4;
 const SELF_EMPLOYED_MULTIPLIER_DSCR_LTE1 = 2.5;
 
@@ -856,7 +856,7 @@ function render(){
     bannerHtml += `<div class="policy-banner warn">Non-Income-Proof case — indicative ROI typically 9.50%–12%, subject to lender policy and overall profile. Figures below still use each bank's income-proof rate card as a reference point.</div>`;
   }
   if(preferredProfile){
-    bannerHtml += `<div class="policy-banner good">⭐ Preferred Profile (CIBIL 750+, Income ₹50,000+) — customer may qualify for promotional ROI as low as 7.80%, subject to the respective bank's approval and policy.</div>`;
+    bannerHtml += `<div class="policy-banner good">⭐ Preferred Profile (CIBIL 750+, Income ₹50,000+) — customer may qualify for promotional ROI as low as 8.40%, subject to the respective bank's approval and policy.</div>`;
   }
   document.getElementById('policyBanners').innerHTML = bannerHtml;
 

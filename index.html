@@ -570,10 +570,10 @@ const BANK_RULES = [
   {
     id:'b12', name:'Indian Overseas Bank', accent:'var(--b12)', category:'psu', vehicleTypes:['personal'],
     // Source: IOB four-wheeler CIC-based pricing (individual, NON-electric vehicle). RLLR 8.85 + spread.
-    minCibil:680, minIncome:0, tenureMin:12, tenureMax:84,
+    minCibil:720, minIncome:0, tenureMin:12, tenureMax:84,
     roi:{
-      salaried:[ {cibilMin:800,rate:8.35}, {cibilMin:775,rate:8.40}, {cibilMin:750,rate:8.45}, {cibilMin:725,rate:8.50}, {cibilMin:700,rate:8.60}, {cibilMin:680,rate:9.35} ],
-      self_employed:[ {cibilMin:800,rate:8.35}, {cibilMin:775,rate:8.40}, {cibilMin:750,rate:8.45}, {cibilMin:725,rate:8.50}, {cibilMin:700,rate:8.60}, {cibilMin:680,rate:9.35} ]
+      salaried:[ {cibilMin:800,rate:8.35}, {cibilMin:775,rate:8.40}, {cibilMin:750,rate:8.45}, {cibilMin:725,rate:8.50}, {cibilMin:700,rate:8.60} ],
+      self_employed:[ {cibilMin:800,rate:8.35}, {cibilMin:775,rate:8.40}, {cibilMin:750,rate:8.45}, {cibilMin:725,rate:8.50}, {cibilMin:700,rate:8.60} ]
     },
     // Card groups "CIC-4 (725 to 749) & NTC" in one row, so no-history customers get the 8.50% row.
     newToCreditRate:8.50,
@@ -583,7 +583,7 @@ const BANK_RULES = [
       self_employed:[ {cibilMin:0,pct:85} ]
     },
     pf:{ pct:0, min:0, max:0 }, pfUnavailable:true,
-    otherChargesNote:'Source: IOB Vehicle Loan sheet (four-wheeler, CIC-based pricing, Individual, Non-Electric): CIC-1 ≥800 8.35% · CIC-2 775–799 8.40% · CIC-3 750–774 8.45% · CIC-4 725–749 & NTC 8.50% · CIC-5 700–724 8.60% · CIC-6 680–699 9.35%. The EV column and non-individual rates are not used. LTV (85%) and tenure (84 mo) are unconfirmed placeholders and Processing Fee was not legible on the photo — shown as Not Available. Note: internal policy limits CIBIL 650–699 to AU / HDB / ESAF only, so IOB appears from 700+.'
+    otherChargesNote:'Source: IOB Vehicle Loan sheet (four-wheeler, CIC-based pricing, Individual, Non-Electric): CIC-1 ≥800 8.35% · CIC-2 775–799 8.40% · CIC-3 750–774 8.45% · CIC-4 725–749 & NTC 8.50% · CIC-5 700–724 8.60% · CIC-6 680–699 9.35%. The EV column and non-individual rates are not used. LTV (85%) and tenure (84 mo) are unconfirmed placeholders and Processing Fee was not legible on the photo — shown as Not Available. Policy sets a hard minimum CIBIL of 720 for IOB (its own card goes down to 680 at 9.35%, disabled here). CIBIL 720–724 uses the 700–724 row (8.60%).'
   },
   {
     id:'b10', name:'AU Bank', accent:'var(--b10)', category:'private', vehicleTypes:['personal','commercial'],
